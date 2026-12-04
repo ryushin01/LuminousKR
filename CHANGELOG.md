@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 2.0.6 - 2026-12-05
+
+- **보안**: 개발 도구가 끌어오는 하위 의존성의 알려진 취약점을 `pnpm-workspace.yaml` `overrides`로 고친 버전으로 올림(상위 패키지의 최신판도 옛 범위를 요구함). 화면·동작·배포 코드는 그대로
+  - cross-spawn 7.0.6 → 7.1.2(ESLint, GHSA-ghv9-86vm-4v8m critical·GHSA-m6qr-m48x-3xhh high)
+  - ws 8.22.2 → 8.23.0(Storybook, GHSA-37g9-w4hg-h9qr high)
+  - minimatch 10.2.6 → 11.0.9(ESLint, GHSA-g3hv-75wg-m249·GHSA-c859-jr93-m5j4)
+
 ## 2.0.5 - 2026-11-27
 
 - **CI와 같은 검사를 한 명령으로**: `pnpm check`(`scripts/check.mjs`) — 정적 검사 → 단위·커버리지 → 빌드·크기 예산 → 성능 기록 → E2E → Lighthouse. `pnpm check static unit`처럼 단계만 고르고, `--` 뒤는 Playwright에 넘김. CI가 같은 단계를 나눠 부름
