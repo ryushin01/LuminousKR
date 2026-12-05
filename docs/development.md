@@ -23,6 +23,10 @@
 
 경로 별칭은 `@/` → `src/`입니다. 같은 슬라이스 안에서는 확장자를 붙인 상대 경로(`./layout.ts`)로 가져옵니다.
 
+## 커밋 전 검사
+
+`pnpm install`이 `prepare`로 husky를 설치하고, 커밋할 때 `.husky/pre-commit`이 `lint-staged`(`lint-staged.config.js`)를 돌려 바뀐 파일에만 ESLint(`--fix`)·Stylelint(`--fix`)·Prettier를 적용합니다. CI와 `.git`이 없는 곳에서는 설치가 실패하지 않으며, `--no-verify`로 우회하지 않습니다.
+
 ## 명령
 
 | 명령 | 설명 |
@@ -31,7 +35,7 @@
 | `pnpm build` | 프로덕션 빌드 + 화면별 HTML 사본(`scripts/postbuild.mjs`) |
 | `pnpm build:all` | 앱 빌드 뒤 Storybook을 `dist/storybook`에 빌드 |
 | `pnpm preview` | 빌드 결과 띄우기 (`http://localhost:4173`) |
-| `pnpm lint` / `lint:fsd` / `format:check` / `typecheck` | ESLint / Steiger / Prettier / TypeScript |
+| `pnpm lint` / `lint:css` / `lint:fsd` / `format:check` / `typecheck` | ESLint / Stylelint / Steiger / Prettier / TypeScript |
 | `pnpm test` | Vitest 단위·화면 테스트 |
 | `pnpm test:e2e` | Playwright E2E (먼저 `build:all`) |
 | `pnpm storybook` | Storybook 개발 서버 |

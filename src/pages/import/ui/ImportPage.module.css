@@ -79,7 +79,7 @@
   padding: var(--space-6) var(--space-4);
   border: 1.5px dashed var(--c-control-line);
   border-radius: var(--radius-l);
-  background: rgb(255 255 255 / 0.02);
+  background: rgb(255 255 255 / 2%);
   text-align: center;
   transition:
     border-color 0.2s var(--ease-out),
@@ -142,18 +142,18 @@
   flex: none;
   padding: 1px 8px;
   border-radius: var(--radius-full);
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 8%);
   font-size: 12px;
   font-weight: 700;
 }
 
 .source[data-state='done'] .sourceState {
-  background: rgb(143 227 176 / 0.16);
+  background: rgb(143 227 176 / 16%);
   color: var(--c-success);
 }
 
 .source[data-state='error'] .sourceState {
-  background: rgb(255 143 138 / 0.14);
+  background: rgb(255 143 138 / 14%);
   color: var(--c-danger);
 }
 
@@ -181,7 +181,7 @@
   padding: var(--space-3);
   border: 1px solid var(--c-line);
   border-radius: var(--radius-m);
-  background: rgb(0 0 0 / 0.3);
+  background: rgb(0 0 0 / 30%);
 }
 
 .candidateOn {
@@ -204,7 +204,7 @@
 .skeleton {
   width: 100%;
   border-radius: var(--radius-s);
-  background: rgb(3 3 6 / 0.9);
+  background: rgb(3 3 6 / 90%);
 }
 
 .skeleton path {
@@ -237,7 +237,7 @@
   font-weight: 600;
 }
 
-@media (max-width: 860px) {
+@media (width <= 860px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }

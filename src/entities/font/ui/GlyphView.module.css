@@ -6,12 +6,12 @@
 }
 
 .path {
-  fill: currentColor;
+  fill: currentcolor;
 }
 
 .guide {
   fill: none;
-  stroke: rgb(255 255 255 / 0.14);
+  stroke: rgb(255 255 255 / 14%);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }

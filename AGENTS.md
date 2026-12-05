@@ -1,6 +1,6 @@
 # LuminousKR — 에이전트 작업 안내
 
-이 저장소에서 일하는 에이전트(Codex, Claude Code 등)를 위한 규칙입니다. 자세한 설명은 [개발 가이드](docs/development.md), [CI · 배포](docs/deployment.md), [조합 원리](docs/engine.md), [손글씨 가져오기](docs/import.md)에 있습니다.
+이 저장소에서 일하는 에이전트(Codex, Claude Code 등)를 위한 규칙입니다. 자세한 설명은 [개발 가이드](docs/development.md), [CI · 배포](docs/deployment.md), [조합 원리](docs/engine.md), [손글씨 가져오기](docs/import.md), [아키텍처](docs/ARCHITECTURE.md), [디자인 시스템](docs/DESIGN_SYSTEM.md), [런북](docs/RUNBOOK.md), [ADR](docs/adr/001-browser-only-web-worker.md), [로드맵](ROADMAP.md), [보안](SECURITY.md)에 있습니다.
 
 ## 1. 프로젝트 개요
 
@@ -44,13 +44,14 @@ CI(`.github/workflows/ci.yml`)는 `pnpm check`(`scripts/check.mjs`)의 단계를
 pnpm install --frozen-lockfile
 pnpm exec playwright install --with-deps chromium webkit
 pnpm check                # 아래 단계 전부(하나가 실패하면 멈춤)
-pnpm check static         # lint · lint:fsd · format:check · typecheck
+pnpm check static         # lint · lint:css · lint:fsd · format:check · typecheck
 pnpm check unit           # test:coverage(Vitest jsdom, 로직 계층 80%·전체 기준선) + 커버리지 표
 pnpm check build perf     # build:all · size(size-limit 예산) / perf(11,172자 계산·OTF 시간 기록)
 pnpm check e2e -- --project=chromium   # 크로미움·WebKit, axe, 오프라인, 시각 회귀(Linux만) 등
 pnpm check lhci           # Lighthouse CI(--upload.target=filesystem)
 ```
 
+- 커밋 전: husky가 `lint-staged`(`lint-staged.config.js`)로 바뀐 파일에 ESLint·Stylelint(--fix)·Prettier를 돌립니다(`prepare`가 설치, `--no-verify` 금지).
 - 기준: 커버리지(`vitest.config.ts`), 크기(`.size-limit.json`), Lighthouse(`lighthouserc.cjs`), 시각 회귀 기준 그림(`e2e/visual.spec.ts-snapshots/*-linux.png`, Linux CI에서 만듦. macOS에서는 건너뜀)은 이미 있는 값을 스스로 낮추지 않습니다. 기준 그림이 없으면 CI가 `new-snapshots-*` 결과물로 올리고 실패하므로 받아서 커밋합니다.
 
 - 의존성을 더하면 `pnpm ignored-builds`로 확인하고 필요한 것만 `pnpm approve-builds <패키지>`로 `allowBuilds`에 넣습니다(지금은 esbuild만). 허용하지 않은 빌드 스크립트가 있으면 CI 설치가 실패합니다.
@@ -61,7 +62,7 @@ pnpm check lhci           # Lighthouse CI(--upload.target=filesystem)
 ## 5. 코드 스타일
 
 - **TypeScript strict**(`tsconfig.json`의 `strict: true`)를 유지합니다. `any`·`as` 단언·`@ts-ignore`는 피하고, 열어 들인 프로젝트 파일 같은 외부 입력은 검사합니다.
-- 코드 모양은 **Prettier**(`prettier.config.js`: `semi: false`, `singleQuote`, `trailingComma: 'all'`, `printWidth: 100`)를 따르고 ESLint(eslint-plugin-solid, jsx-a11y)를 지킵니다. Biome은 쓰지 않습니다. 마크다운은 손으로 맞춘 표를 지키려고 Prettier에서 뺐습니다.
+- 코드 모양은 **Prettier**(`prettier.config.js`: `semi: false`, `singleQuote`, `trailingComma: 'all'`, `printWidth: 100`)를 따르고 ESLint(eslint-plugin-solid, jsx-a11y)와 Stylelint(`stylelint.config.js`, `stylelint-config-standard`, CSS 모듈 클래스는 camelCase)를 지킵니다. Biome은 쓰지 않습니다. 마크다운은 손으로 맞춘 표를 지키려고 Prettier에서 뺐습니다.
 - 디자인 토큰과 글꼴 변수는 `src/app/styles/tokens.css`에 있습니다(영문 Syne, 한글 LuminousSans).
 - 자동 저장 형식(localStorage `luminous-kr:project:v1`, 프로젝트 형식 2판)을 바꿀 때는 옛 저장을 읽을 수 있게 하고, 읽지 못하는 저장은 덮어쓰지 않습니다.
 - 접근성은 **WCAG 2.2와 KWCAG 2.2**를 따르고(개발 가이드의 '접근성 점검'), 자동 검사는 eslint-plugin-jsx-a11y와 axe(Storybook·Playwright)로 합니다:

@@ -11,11 +11,10 @@
   border: 1px solid var(--c-line-strong);
   border-radius: var(--radius-l);
   background:
-    radial-gradient(circle at 50% 40%, rgb(255 150 90 / 0.06), transparent 60%), rgb(3 3 6 / 0.85);
+    radial-gradient(circle at 50% 40%, rgb(255 150 90 / 6%), transparent 60%), rgb(3 3 6 / 85%);
   touch-action: none;
   cursor: crosshair;
   user-select: none;
-  -webkit-user-select: none;
 }
 
 .surface:focus-visible {
@@ -45,54 +44,54 @@
 }
 
 .gridMinor {
-  stroke: rgb(255 255 255 / 0.05);
+  stroke: rgb(255 255 255 / 5%);
   stroke-width: 1.5;
 }
 
 .gridMajor {
-  stroke: rgb(255 255 255 / 0.12);
+  stroke: rgb(255 255 255 / 12%);
   stroke-width: 2;
 }
 
 .box {
   fill: none;
-  stroke: rgb(140 135 175 / 0.4);
+  stroke: rgb(140 135 175 / 40%);
   stroke-width: 2.5;
   stroke-dasharray: 10 10;
 }
 
 /* 영문 판의 가로 안내선 */
 .guide line {
-  stroke: rgb(120 200 255 / 0.35);
+  stroke: rgb(120 200 255 / 35%);
   stroke-width: 2;
 }
 
 .guide text {
-  fill: rgb(170 215 255 / 0.75);
+  fill: rgb(170 215 255 / 75%);
   font-family: var(--font-body);
   font-size: 26px;
 }
 
 .baseline line {
-  stroke: rgb(120 200 255 / 0.6);
+  stroke: rgb(120 200 255 / 60%);
   stroke-width: 3;
 }
 
 .frame {
-  fill: rgb(255 106 26 / 0.05);
+  fill: rgb(255 106 26 / 5%);
   stroke: var(--c-accent);
   stroke-width: 3;
   stroke-dasharray: 16 10;
 }
 
 .context {
-  fill: rgb(242 241 246 / 0.12);
+  fill: rgb(242 241 246 / 12%);
 }
 
 .outline {
   fill: var(--c-glow);
   fill-opacity: 0.82;
-  filter: drop-shadow(0 0 18px rgb(255 160 100 / 0.45));
+  filter: drop-shadow(0 0 18px rgb(255 160 100 / 45%));
 }
 
 .ghost path {

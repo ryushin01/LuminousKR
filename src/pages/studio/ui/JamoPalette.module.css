@@ -25,7 +25,7 @@
   padding: var(--space-2) var(--space-1);
   border: 1px solid var(--c-line);
   border-radius: var(--radius-m);
-  background: rgb(255 255 255 / 0.02);
+  background: rgb(255 255 255 / 2%);
   cursor: pointer;
   transition:
     border-color 0.2s var(--ease-out),
@@ -34,7 +34,7 @@
 
 .tile:hover {
   border-color: var(--c-line-strong);
-  background: rgb(255 255 255 / 0.05);
+  background: rgb(255 255 255 / 5%);
 }
 
 .radio {
