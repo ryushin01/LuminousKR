@@ -10,7 +10,7 @@
 import { spawnSync } from 'node:child_process'
 
 const STAGES = {
-  static: [['lint'], ['lint:fsd'], ['format:check'], ['typecheck']],
+  static: [['lint'], ['lint:css'], ['lint:fsd'], ['format:check'], ['typecheck']],
   // 커버리지 표는 기준에 못 미쳐 실패해도 씁니다(always).
   unit: [
     ['test:coverage'],
