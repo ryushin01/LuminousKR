@@ -15,14 +15,14 @@
 /* WebGL을 못 쓰는 환경: 같은 분위기의 CSS 그라디언트 */
 .fallback {
   background:
-    radial-gradient(circle at 74% 30%, rgb(255 220 190 / 0.5) 0 2px, transparent 3px),
+    radial-gradient(circle at 74% 30%, rgb(255 220 190 / 50%) 0 2px, transparent 3px),
     radial-gradient(
       circle at 76% 34%,
       #050507 0 16vmin,
-      rgb(255 190 140 / 0.18) 16.4vmin,
+      rgb(255 190 140 / 18%) 16.4vmin,
       transparent 22vmin
     ),
-    radial-gradient(ellipse at 30% 70%, rgb(80 72 110 / 0.18), transparent 60%), var(--c-void);
+    radial-gradient(ellipse at 30% 70%, rgb(80 72 110 / 18%), transparent 60%), var(--c-void);
 }
 
 .fallback .canvas {

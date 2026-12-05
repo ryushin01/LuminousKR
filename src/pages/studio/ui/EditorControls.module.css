@@ -28,7 +28,7 @@
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--c-line);
   border-radius: var(--radius-m);
-  background: rgb(255 255 255 / 0.03);
+  background: rgb(255 255 255 / 3%);
   font-size: 14px;
   color: var(--c-text-dim);
 }
@@ -37,7 +37,7 @@
   margin-right: 6px;
   padding: 1px 8px;
   border-radius: var(--radius-full);
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 8%);
   color: var(--c-text);
   font-size: 12px;
 }
@@ -113,7 +113,7 @@
 
 .strokeSelected {
   border-color: #ffd36b;
-  background: rgb(255 211 107 / 0.08);
+  background: rgb(255 211 107 / 8%);
 }
 
 .strokeName {

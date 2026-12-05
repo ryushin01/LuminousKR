@@ -16,7 +16,7 @@
   grid-column: 1 / -1;
 }
 
-@media (max-width: 1080px) {
+@media (width <= 1080px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }

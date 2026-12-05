@@ -14,7 +14,7 @@
   padding: var(--space-5);
   border: 1px solid var(--c-line);
   border-radius: var(--radius-m);
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(0 0 0 / 35%);
 }
 
 .specimen {
@@ -36,7 +36,7 @@
   color: var(--c-text-faint);
 }
 
-@media (max-width: 560px) {
+@media (width <= 560px) {
   .controls {
     grid-template-columns: minmax(0, 1fr);
   }

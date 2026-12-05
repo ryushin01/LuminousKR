@@ -68,7 +68,7 @@
   background: var(--c-glow);
   box-shadow:
     0 0 0 1px var(--c-accent),
-    0 0 16px rgb(255 140 70 / 0.5);
+    0 0 16px rgb(255 140 70 / 50%);
   cursor: grab;
 }
 

@@ -14,7 +14,7 @@
   overflow-x: auto;
   border: 1px solid var(--c-line);
   border-radius: var(--radius-m);
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(0 0 0 / 35%);
 }
 
 .scroll:focus-visible {
@@ -65,7 +65,7 @@
 
 .cell {
   padding: 2px;
-  border: 1px solid rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(255 255 255 / 4%);
   color: var(--c-glow);
 }
 

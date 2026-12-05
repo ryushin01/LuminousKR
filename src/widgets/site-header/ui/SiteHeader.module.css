@@ -7,8 +7,9 @@
   gap: var(--space-5);
   height: var(--header-height);
   padding: 0 var(--gutter);
+
   /* 스크롤한 내용이 뒤에 비쳐도 링크가 읽히도록 반투명 + 흐림 */
-  background: rgb(5 5 7 / 0.78);
+  background: rgb(5 5 7 / 78%);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--c-line);
 }
@@ -48,7 +49,6 @@
 
 .quickLink {
   display: inline-flex;
-  align-items: baseline;
   gap: 6px;
   min-height: 40px;
   align-items: center;
@@ -62,12 +62,12 @@
 
 .quickLink:hover {
   color: var(--c-text);
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(255 255 255 / 6%);
 }
 
 .quickLink[aria-current='page'] {
   color: var(--c-text);
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 8%);
 }
 
 .quickNumber {
@@ -80,7 +80,7 @@
   color: var(--c-accent);
 }
 
-@media (max-width: 860px) {
+@media (width <= 860px) {
   .quick {
     display: none;
   }
@@ -100,7 +100,7 @@
   margin: 0;
   padding: 0 var(--gutter);
   border: 0;
-  background: rgb(5 5 7 / 0.94);
+  background: rgb(5 5 7 / 94%);
   color: var(--c-text);
   backdrop-filter: blur(18px);
 }
@@ -129,8 +129,7 @@
 
 .menuNav {
   display: grid;
-  align-content: center;
-  justify-content: center;
+  place-content: center center;
   padding: var(--space-6) 0;
 }
 
@@ -179,7 +178,7 @@
 
 .menuLink:hover .menuLabel {
   color: var(--c-glow);
-  text-shadow: 0 0 24px rgb(255 160 100 / 0.45);
+  text-shadow: 0 0 24px rgb(255 160 100 / 45%);
 }
 
 .menuLink[aria-current='page'] .menuNumber {
