@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 2.0.7 - 2026-12-05
+
+- **커밋 전 검사**: husky + lint-staged(`lint-staged.config.js`). 바뀐 파일에 ESLint(`--fix`)·Stylelint(`--fix`)·Prettier를 돌림. `prepare`로 설치하며 CI·`.git`이 없는 곳에서도 실패하지 않음
+- **Stylelint**: `stylelint-config-standard`와 `pnpm lint:css`(`pnpm check static`에 포함). CSS 36개 파일의 기존 위반을 자동 수정(빈 줄·`0.35` → `35%` 알파 표기·글꼴 이름 따옴표·`min-width` 범위 표기 등)하고, `.footer` 규칙 순서를 하나 옮김(`no-descending-specificity`, 같은 속성을 다루지 않아 동작 같음). 클래스 이름 규칙은 기존 관례(CSS 모듈 camelCase, 전역 `visually-hidden`만 kebab-case)에 맞춤
+- 문서: `SECURITY.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/001-browser-only-web-worker.md`, `.github/PULL_REQUEST_TEMPLATE.md`. 개발 가이드에 커밋 전 검사 절 추가
+- README CI 배지에 `?branch=main`
+
 ## 2.0.6 - 2026-12-05
 
 - **보안**: 개발 도구가 끌어오는 하위 의존성의 알려진 취약점을 `pnpm-workspace.yaml` `overrides`로 고친 버전으로 올림(상위 패키지의 최신판도 옛 범위를 요구함). 화면·동작·배포 코드는 그대로
