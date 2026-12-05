@@ -412,6 +412,7 @@ export function createEditor(
     announcement,
     box,
     frame,
+    ownDrawing,
     ownStrokes,
     placedStrokes,
     source,

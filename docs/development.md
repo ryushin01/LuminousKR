@@ -48,7 +48,7 @@
 
 - **커버리지**(`pnpm test:coverage`, `vitest.config.ts`): 로직 계층(`entities/font/lib`, `entities/font/model/{derivation,layout}`, `shared/lib/geometry`, `shared/lib/{font-file,zip}`·`pages/export/model`, `pages/import/lib/{recognize,template-*}`·`shared/lib/image`)은 줄·문장·함수·분기 80% 이상, 전체는 줄 65·문장 60·함수 47·분기 61% 이상. 화면·워커 진입점은 jsdom에 Worker가 없어 E2E에서 봅니다.
 - **시각 회귀**(`e2e/visual.spec.ts`): 모든 화면(1280×800·390×844)과 Storybook 모든 스토리. 기준 그림은 Linux CI 결과라 Linux에서만 돌고(`VISUAL=1`로 억지로 켤 수 있음, macOS 그림은 커밋하지 않음), WebGL 배경은 `e2e/visual.css`로 숨기고 판 번호는 가립니다. 화면을 일부러 바꿨으면 CI의 차이 그림을 확인한 뒤 Linux에서 `--update-snapshots`로 다시 만들거나, 지운 뒤 CI가 올린 `new-snapshots-chromium`을 커밋합니다.
-- **성능**: `pnpm size`(size-limit, brotli: 첫 화면·슬라이더 조각·조합 워커·인식 워커·전체 JS), `pnpm lhci`(Lighthouse CI, 6화면, 결과는 `.lighthouseci/`만), `pnpm perf`(`*.perf.test.ts`: 11,172자 계산·OTF·WOFF 만들기 시간을 `perf-results.json`과 CI 작업 요약에 기록).
+- **성능**: `pnpm size`(size-limit, brotli: 첫 화면·슬라이더 조각·조합 워커·인식 워커·자모 인식 워커(TensorFlow.js)·전체 JS), `pnpm lhci`(Lighthouse CI, 6화면, 결과는 `.lighthouseci/`만), `pnpm perf`(`*.perf.test.ts`: 11,172자 계산·OTF·WOFF 만들기 시간을 `perf-results.json`과 CI 작업 요약에 기록).
 
 - **엔진**: 한글 조합표, 곡선 맞춤(원·사각형·둥근 끝, 좁은 틈은 두고 짧은 바늘만 지움), 스플라인, 영문 94자 뼈대·윤곽·너비·OS/2 높이, OTF 쓰기와 다시 읽기, WOFF·WOFF2 규격·압축 해제 비교(WOFF2: UIntBase128, 알려진 태그 색인, DSIG 빼기, head 11번 비트), 워커 RPC(진행·오류·취소), 배치·파생 규칙, 획 두께가 틀 크기와 무관한지, 음절 윤곽이 글자 틀 안에 드는지, 프로젝트 파일 검사·되돌리기.
 - **인식**: 합성한 양식 그림(원근·기울기·한쪽이 어두운 조명·뒤집힘)에서 양식 번호와 칸별 획 인식, 세선화·뼈대 추적(꺾임·교차·고리), 호모그래피, 적응형 이진화, PDF 교차 참조 표, 양식 비트, 가져오기 적용·되돌리기.
@@ -105,3 +105,12 @@ KWCAG 2.2 항목을 직접 확인한 내용입니다.
 | 7.3.1 오류 정정 | aria-invalid(잘못된 값일 때만) + aria-describedby·aria-errormessage, 원인과 고치는 방법, 첫 오류 칸으로 초점 |
 
 화면 낭독기로 직접 들어 보는 확인(VoiceOver, NVDA)은 사람이 해야 합니다.
+
+## AI 자모 확인 모델
+
+작업실의 'AI 자모 확인'은 TensorFlow.js 작은 CNN(`src/pages/studio/worker/jamo-model/`: `model.json`·`jamo-weights.bin`)을 자모 인식 워커(`jamo-guess.worker.ts`)에서 씁니다.
+
+- 다시 만들기: `pnpm train:jamo`(이 기기에서 약 1시간). 기본 자모 24자 뼈대(`entities/font/model/preset.ts`)를 점 흔들기·늘이기·기울이기·돌리기·옮기기·떨림·굵기로 흔들어 28×28 그림(`pages/studio/lib/jamo-raster.ts`)으로 만들고, 고정한 난수로 학습합니다. 흔들지 않은 기본 뼈대 24자를 하나라도 틀리면 저장하지 않고 실패합니다.
+- 모델: conv 8 → pool → conv 16 → pool → dense 32 → 24(softmax), 가중치 약 58KB. 평가 결과는 `model.json`의 `evaluation`에 남습니다.
+- 받기: 작업실에서 "지금 그림 확인"을 처음 누를 때 워커와 가중치를 받습니다. 서비스 워커는 둘을 설치 뒤 따로 받아(WARM) 처음 쓰기 전에 연결이 끊겨도 됩니다.
+

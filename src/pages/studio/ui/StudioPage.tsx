@@ -30,6 +30,7 @@ import {
   StrokeList,
 } from './EditorControls.tsx'
 import { JamoCanvas } from './JamoCanvas.tsx'
+import { JamoGuess } from './JamoGuess.tsx'
 import { JamoPalette } from './JamoPalette.tsx'
 import { LatinPreview } from './LatinPreview.tsx'
 import { LayoutPreview } from './LayoutPreview.tsx'
@@ -159,6 +160,14 @@ export function StudioPage() {
               <LatinPreview editor={editor} />
             </Show>
           </Panel>
+          <Show when={!editor.isLatin()}>
+            <Panel
+              title="AI 자모 확인"
+              description="그린 뼈대가 기본 자모 24자 중 어느 것에 가까운지 TensorFlow.js 모델이 이 기기 안에서 알려 줍니다."
+            >
+              <JamoGuess editor={editor} />
+            </Panel>
+          </Show>
           <Panel
             title="획 스타일"
             description="바꾸면 한글 11,172자와 영문·숫자·문장부호에 한꺼번에 적용됩니다."

@@ -1,7 +1,7 @@
 # LuminousKR - 한글 모듈 글꼴 조합기
 
 [![CI](https://github.com/ryushin01/LuminousKR/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/LuminousKR/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-2.0.7-ff6a1a)
+![version](https://img.shields.io/badge/version-2.1.0-ff6a1a)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 초·중·종성 획의 뼈대만 그리면 한글 11,172자를 조합해 OTF·WOFF·WOFF2 글꼴 파일로 내보내는 웹 도구입니다. 자모 24자만 그려도 겹자음·겹받침·섞임 모음과 모든 음절이 만들어지고, 영문·숫자·문장부호 94자는 같은 획 스타일을 입는 기본 뼈대로 들어 있어 고쳐 쓸 수 있습니다. 손으로 쓴 양식의 사진·스캔 PDF를 올려 획을 인식해 가져올 수도 있습니다.
@@ -37,6 +37,7 @@
 | 작업실 | 직선·곡선·원 도구, 격자 맞춤(12·24·48칸), 꼭짓점 끌기, 키보드만으로 그리기, 획 목록, 되돌리기·다시하기 |
 | 작업실 | 배치(벌)별 따로 그리기, 자동으로 만든 자모(ㄲ·ㅘ·ㄺ 등) 가져와 고치기, 굵기·가로획 대비·끝 모양·꺾임·기울기·글자 틀, 주소로 자모·배치 열기(`/studio?jamo=L5&layout=D`) |
 | 작업실 | 영문·숫자·문장부호 94자: 안내선(어센더·대문자 높이·x높이·기준선·디센더)이 있는 판에서 기본 뼈대 고치기, 글자 너비, 앞뒤 글자와 함께 보기, 주소로 열기(`/studio?char=A`) |
+| 작업실 | AI 자모 확인: 그린 뼈대가 기본 자모 24자 중 어느 것에 가까운지 TensorFlow.js 작은 CNN이 확률 상위 3개로 알려 주고, 고른 자모와 다르면 획을 확인하라고 안내(워커에서 실행, "지금 그림 확인"을 누른 뒤에만 받음) |
 | 가져오기 | 인쇄용 손글씨 양식 PDF(3종), 사진·스캔·PDF 인식(표식으로 원근 바로잡기, 세선화·뼈대 추적, ㅇ 타원 판정), 펜 굵기 가져오기, 양식 없이 그림 한 장 |
 | 미리보기 | 입력한 글자만 담은 실제 글꼴 파일(FontFace)로 글 그리기, 초성별 588자 표로 11,172자 확인 |
 | 내보내기 | 만들기 전 확인(빈 자모와 획이 빠지는 음절 수, 그 자모를 연 작업실로), 영문·한국어 글꼴 이름, 사용 허락, OTF(CFF)·WOFF·WOFF2 만들기, 영문·숫자·문장부호 넣기·빼기, 굵기 여러 벌을 한 가족으로 묶어 ZIP 하나로(Thin~Black), 11,172칸이 빛나는 진행 그림, 만든 글꼴로 써 보기 |
@@ -52,6 +53,7 @@
 |---|---|
 | 프레임워크 | SolidJS 1.9, @solidjs/router, TypeScript, Vite 8 |
 | UI 부품 | Ark UI 5(@ark-ui/solid, Zag.js) — 슬라이더·세그먼트·탭. 겉모양은 `data-part`·`data-state` 속성에 CSS Modules를 연결 |
+| AI | TensorFlow.js(tfjs-core·layers·backend-cpu, 자모 인식 CNN을 Web Worker에서) |
 | 글꼴·그래픽 | opentype.js 2, Clipper2(clipper2-ts), Web Worker, CompressionStream(WOFF), brotli-wasm(WOFF2), FontFace API, WebGL2(GLSL), SVG |
 | 이미지·PDF | pdf.js(읽기), 직접 만든 PDF 쓰기, OffscreenCanvas, 적응형 이진화·호모그래피·Zhang–Suen 세선화 |
 | 스타일 | CSS Modules, CSS 변수 토큰, 웹 폰트 Syne(영문)·IBM Plex Sans KR(한글) |
@@ -120,6 +122,7 @@ src/
 | opentype.js (OTF 쓰기) | Frederik De Bleser | MIT | [opentype.js](https://github.com/opentypejs/opentype.js) |
 | Clipper2 (두께 입히기·합치기) | Angus Johnson(원작), Jeremy Tribby(TypeScript 이식) | BSL-1.0 | [clipper2-ts](https://github.com/countertype/clipper2-ts) |
 | pdf.js (PDF 읽기) | Mozilla | Apache-2.0 | [pdf.js](https://github.com/mozilla/pdf.js) |
+| TensorFlow.js (자모 인식, 확인을 누른 뒤에만 받음) | Google | Apache-2.0 | [tfjs](https://github.com/tensorflow/tfjs) |
 | SolidJS (화면) | Ryan Carniato | MIT | [solid](https://github.com/solidjs/solid) |
 | Ark UI·Zag.js (슬라이더·세그먼트·탭) | Chakra Systems(Segun Adebayo 외) | MIT | [ark](https://github.com/chakra-ui/ark) · [zag](https://github.com/chakra-ui/zag) |
 | brotli-wasm (WOFF2 압축, WOFF2를 만들 때만 받음) | Tim Perry(HTTP Toolkit) | Apache-2.0 | [brotli-wasm](https://github.com/httptoolkit/brotli-wasm) |
