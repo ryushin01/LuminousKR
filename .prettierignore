@@ -10,3 +10,5 @@ public/fixtures
 # 문서의 표는 손으로 맞춘 간결한 형식을 유지합니다
 *.md
 src/app/styles/fonts/luminous-sans*
+# pnpm train:jamo가 만드는 자모 인식 모델
+src/pages/studio/worker/jamo-model/

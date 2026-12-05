@@ -10,7 +10,7 @@
 
 ## 2. 기술 스택과 구조
 
-- SolidJS 1.9, @solidjs/router, TypeScript 6, Vite 8, opentype.js 2, Clipper2(clipper2-ts), pdf.js, brotli-wasm, Web Worker, WebGL2, CSS Modules.
+- SolidJS 1.9, @solidjs/router, TypeScript 6, Vite 8, opentype.js 2, Clipper2(clipper2-ts), pdf.js, brotli-wasm, TensorFlow.js(작업실 자모 인식, 워커), Web Worker, WebGL2, CSS Modules.
 - Feature-Sliced Design v2.1. 층 순서(위가 아래를 가져옴): `src/app` → `src/pages` → `src/widgets` → `src/features` → `src/entities` → `src/shared`.
   - 슬라이스는 공개 API(`index.ts`)로만 가져옵니다. 경로 별칭은 `@/` → `src/`이고, 같은 슬라이스 안에서는 확장자를 붙인 상대 경로(`./layout.ts`)로 가져옵니다.
   - 한 화면에서만 쓰는 코드는 그 화면 슬라이스 안에 둡니다(그리기 판 편집기, 손글씨 양식·인식 워커 등).

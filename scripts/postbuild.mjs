@@ -153,12 +153,14 @@ for (const [name, from] of LICENSES)
  * 연결이 끊겨도 PDF 가져오기·WOFF2가 되게 합니다. 글자 조각은 쓸 때 저장합니다.
  * 판 이름은 자산 이름과 HTML에서 만들어 바뀌면 화면 캐시를 새로 씁니다.
  */
-const OPTIONAL_ASSETS = [/^pdf[-.]/, /^index\.web-/]
-/** 설치 뒤 따로 받을 자산: pdf.js와 워커, WOFF2 압축기(JS·WASM), pdf.js 자료(문자표·대체용 스크립트는 빼고 쓸 때 저장) */
+const OPTIONAL_ASSETS = [/^pdf[-.]/, /^index\.web-/, /^jamo-guess\.worker-/]
+/** 설치 뒤 따로 받을 자산: pdf.js와 워커, WOFF2 압축기(JS·WASM), 자모 인식 워커(TensorFlow.js)와 모델 가중치, pdf.js 자료(문자표·대체용 스크립트는 빼고 쓸 때 저장) */
 const WARM_ASSETS = [
   /^pdf[-.][\w.-]*\.m?js$/,
   /^index\.web-[\w-]+\.js$/,
   /^brotli_wasm_bg-[\w-]+\.wasm$/,
+  /^jamo-guess\.worker-[\w-]+\.js$/,
+  /^jamo-weights-[\w-]+\.bin$/,
   /^pdfjs-[^/]+\/(standard_fonts\/[^/]+\.(pfb|ttf)|wasm\/[^/]+\.wasm|iccs\/[^/]+\.icc)$/,
 ]
 const warm = allAssets
