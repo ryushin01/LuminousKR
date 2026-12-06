@@ -26,7 +26,7 @@ export const Danger: Story = { args: { variant: 'danger', children: '고른 획 
 export const Small: Story = { args: { variant: 'secondary', size: 'small', children: '되돌리기' } }
 export const Disabled: Story = { args: { disabled: true, children: '만드는 중…' } }
 
-/** 참고 디자인의 둥근 회보라 버튼 (메뉴 열기) */
+/** 둥근 스칼렛 버튼 (메뉴 열기) */
 export const Orbit: Story = {
   render: () => (
     <Button variant="orbit">
