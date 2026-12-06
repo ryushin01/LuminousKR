@@ -6,6 +6,6 @@ overrides:
   # ESLint → cross-spawn: Windows 배치 파일 명령·인자 주입(7.1.0에서 고침)
   'cross-spawn@<7.1.0': ^7.1.0
   # ESLint → minimatch: globparts 증폭 DoS, escape() 오류(11.0.8에서 고침)
-  'minimatch@>=7 <11.0.8': ^11.0.8
+  'minimatch@>=7 <11.0.10': ^11.0.10
   # Storybook → ws: 자동 pong 응답 메모리 고갈 DoS(8.23.0에서 고침)
   'ws@>=8 <8.23.0': ^8.23.0
