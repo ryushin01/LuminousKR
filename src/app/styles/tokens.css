@@ -22,8 +22,8 @@
   --c-accent-hover: #ff8540;
   --c-accent-ink: #14080a;
   --c-accent-soft: rgb(255 106 26 / 14%);
-  --c-orbit: #77729a;
-  --c-orbit-hover: #8b86ad;
+  --c-orbit: #ff2400; /* 스칼렛(흰 아이콘 대비 3.8:1) */
+  --c-orbit-hover: #ff4a26;
   --c-glow: #ffe9d4;
   --c-focus: #ffb27a;
   --c-danger: #ff8f8a;
