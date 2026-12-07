@@ -14,12 +14,14 @@ export type GlyphViewProps = {
 }
 
 /** 조합기가 만든 글리프 하나를 SVG로 그립니다 (1em = 1000 단위 정사각). */
+// 글리프를 SVG로 그립니다. 글자 크기와 상관없이 같은 좌표계(1em=1000)로 그려 어디에 둬도 선명합니다
 export function GlyphView(props: GlyphViewProps) {
   const advance = () => props.glyph?.advance ?? 1000
   return (
     <svg
       class={`${styles.glyph} ${props.class ?? ''}`}
       viewBox={props.viewBox ?? `0 0 ${advance()} 1000`}
+      // 이름이 있으면 그림(img)으로 읽히고, 없으면 꾸밈이라 보조기기에서 숨깁니다
       role={props.label ? 'img' : undefined}
       aria-label={props.label}
       aria-hidden={props.label ? undefined : 'true'}
@@ -34,6 +36,7 @@ export function GlyphView(props: GlyphViewProps) {
           <rect class={styles.placeholder} x="380" y="440" width="240" height="120" rx="60" />
         }
       >
+        {/* 글리프가 아직 오지 않았으면 위의 자리표시 사각형을 보여 줍니다 */}
         {(glyph) => <path class={styles.path} d={glyph().d} />}
       </Show>
     </svg>

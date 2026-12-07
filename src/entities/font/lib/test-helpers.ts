@@ -2,6 +2,7 @@
 import { type Contour, type Point, cubicPoint } from '@/shared/lib/geometry'
 
 /** 윤곽(0이 아닌 감김 규칙, CFF와 같음) 안에 점이 있는지. 곡선은 잘게 나눠 봅니다. */
+// 점이 윤곽 안인지 판정(감김 수 규칙). 점에서 오른쪽으로 쏜 선이 윤곽을 위·아래로 지나간 횟수를 세어, 0이 아니면 안쪽입니다
 export function insideContours(contours: readonly Contour[], p: Point): boolean {
   let winding = 0
   for (const c of contours) {

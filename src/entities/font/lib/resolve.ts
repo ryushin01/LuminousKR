@@ -1,3 +1,6 @@
+/**
+ * 자모 하나가 어떤 획으로 그려질지 정하는 곳입니다. 저장된 그림(정규화 좌표)을 실제 틀 위의 좌표로 옮깁니다.
+ */
 import { derivationOf } from '../model/derivation.ts'
 import { frameBox, homeLayout, mapToBox, subBox } from '../model/layout.ts'
 import type { Box, Drawing, FontProject, JamoKey, LayoutId, Point } from '../model/types.ts'
@@ -17,9 +20,11 @@ const height = (b: Box) => b.y1 - b.y0
  * 정규화 좌표로 저장된 그림을 target 틀에 놓습니다.
  * 선은 틀에 맞춰 늘이고, 타원은 기준 틀(ref)에서 보이던 비율을 되도록 지킵니다.
  */
+// 틀 비율이 달라도 타원(ㅇ)이 찌그러지지 않도록, 가로·세로 배율의 기하평균(uniform)과 개별 배율 중 작은 쪽을 씁니다
 export function placeDrawing(drawing: Drawing, ref: Box, target: Box): PlacedStroke[] {
   const sx = width(target) / (width(ref) || 1)
   const sy = height(target) / (height(ref) || 1)
+  // 가로·세로 배율의 기하평균. 비율을 유지하는 중간 배율입니다
   const uniform = Math.sqrt(Math.abs(sx * sy))
   return drawing.strokes.map((stroke): PlacedStroke => {
     if (stroke.kind === 'path') {
@@ -37,6 +42,7 @@ export function placeDrawing(drawing: Drawing, ref: Box, target: Box): PlacedStr
       kind: 'ellipse',
       cx: center.x,
       cy: center.y,
+      // 타원 반지름은 균등 배율과 (조금 늘인) 개별 배율 중 작은 값. 틀에 딱 맞게 늘어나 납작해지는 것을 막습니다
       rx: Math.min(rxRef * uniform, rxRef * sx * ELLIPSE_STRETCH_ALLOWANCE),
       ry: Math.min(ryRef * uniform, ryRef * sy * ELLIPSE_STRETCH_ALLOWANCE),
     }
@@ -52,6 +58,7 @@ export type ResolveOptions = {
  * 자모를 배치에 놓았을 때의 획을 구합니다.
  * 1) 그 배치의 변형(벌) → 2) 직접 그린 기본 획 → 3) 파생 규칙 순으로 찾습니다.
  */
+// 찾는 순서가 핵심입니다: ① 그 배치 전용 그림 ② 기본 그림 ③ 다른 자모를 조합하는 파생 규칙
 export function resolveJamo(
   project: FontProject,
   key: JamoKey,
@@ -68,7 +75,9 @@ export function resolveJamo(
   if (entry?.base) {
     return placeDrawing(entry.base, frameBox(project.layouts, key, homeLayout(key)), frame)
   }
+  // 파생이 파생을 부르는 구조라, 규칙이 순환해도 무한 재귀에 빠지지 않게 깊이를 막아 둡니다
   if (depth > 4) return []
+  // 간격을 음절 좌표에서 이 틀 안의 비율로 바꿉니다
   const gap = options.pairGap / (width(frame) || 1)
   const parts = derivationOf(key, layout, project.layouts, gap)
   if (!parts) return []
@@ -79,6 +88,7 @@ export function resolveJamo(
       layout,
       options,
       subBox(frame, part.rel),
+      // 부분 자모가 같은 자리의 자모일 때만 배치 전용 그림을 물려받습니다
       useVariants && part.inherit,
       depth + 1,
     ),
@@ -93,6 +103,7 @@ export type MissingDrawing = { key: JamoKey; drawing: 'base' | LayoutId }
  * 파생 자모는 부분마다 따라가므로, ㄺ처럼 ㄹ은 있고 ㄱ만 빈 경우도 ㄱ의 그림을 찾습니다.
  * 변형을 물려받지 않는 파생(받침 ㄱ ← 초성 ㄱ 등)은 기본 획을 보므로, 변형이 기본 획을 가려도 빈 기본 획을 찾습니다.
  */
+// resolveJamo와 같은 순서로 따라가며, 그림이 비어 있어 획이 빠질 곳을 찾습니다(작업실 안내용)
 export function missingDrawings(
   project: FontProject,
   key: JamoKey,
