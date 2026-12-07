@@ -1,4 +1,5 @@
 import type { Point, Stroke } from '@/entities/font'
+import { distanceToSegment } from '@/shared/lib/geometry'
 
 /** 인식 모델이 맞히는 기본 자모 24자 (모델 출력 순서) */
 export const JAMO_CLASSES = [
@@ -58,15 +59,6 @@ export function strokeSegments(stroke: Stroke): Segment[] {
   return segments
 }
 
-function distanceToSegment(px: number, py: number, [a, b]: Segment): number {
-  const dx = b.x - a.x
-  const dy = b.y - a.y
-  const length = dx * dx + dy * dy
-  const t =
-    length === 0 ? 0 : Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / length))
-  return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy))
-}
-
 /**
  * 자모 틀(0~1) 좌표의 선분을 28×28 흑백 그림(0~1, 획이 1)으로 그립니다.
  * @param radius 획 반지름(칸 단위)
@@ -83,10 +75,9 @@ export function rasterizeSegments(segments: readonly Segment[], radius = 1.2): F
   )
   for (let y = 0; y < RASTER_SIZE; y += 1) {
     for (let x = 0; x < RASTER_SIZE; x += 1) {
+      const center = { x: x + 0.5, y: y + 0.5 }
       let nearest = Infinity
-      for (const segment of scaled) {
-        nearest = Math.min(nearest, distanceToSegment(x + 0.5, y + 0.5, segment))
-      }
+      for (const [a, b] of scaled) nearest = Math.min(nearest, distanceToSegment(center, a, b))
       out[y * RASTER_SIZE + x] = Math.max(0, Math.min(1, radius + 0.5 - nearest))
     }
   }

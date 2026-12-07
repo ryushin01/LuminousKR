@@ -29,6 +29,14 @@ export function isAssetLoadError(error: unknown): boolean {
   )
 }
 
+/**
+ * 작업 스레드가 죽었을 때 부르는 처리기(RpcClient의 onWorkerError).
+ * 앱 파일을 받지 못한 경우만 앱 전체에 새로 고침을 안내합니다.
+ */
+export function reportIfAssetLoadError(error: unknown): void {
+  if (isAssetLoadError(error)) reportAssetLoadFailure()
+}
+
 /** 테스트용: 알림 상태를 처음으로 */
 export function resetAssetLoadFailureForTest(): void {
   setFailed(false)

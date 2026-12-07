@@ -9,16 +9,15 @@ import {
 } from '@/entities/font'
 import { GlyphView } from '@/entities/font'
 import { formatNumber } from '@/shared/lib/format'
-import type { Editor } from '../model/editor.ts'
+import { useEditor } from '../model/editor-context.ts'
 import styles from './LayoutPreview.module.css'
 
 /** 이 자모가 들어가는 음절 수 (초성 588, 중성 532, 종성 399) */
 const SYLLABLES_PER_ROLE = { L: 21 * 28, V: 19 * 28, T: 19 * 21 } as const
 
 /** 지금 자모가 배치마다 어떻게 놓이는지 음절로 보여 주고, 누르면 그 배치를 고칩니다. */
-export function LayoutPreview(props: { editor: Editor }) {
-  // eslint-disable-next-line solid/reactivity -- 편집기 객체는 화면마다 한 번 만들어지고 바뀌지 않습니다.
-  const editor = props.editor
+export function LayoutPreview() {
+  const editor = useEditor()
   const layouts = () => layoutsOf(editor.key())
   const items = createMemo<RenderItem[]>(() =>
     layouts().map((layout) => ({ type: 'char', char: sampleSyllable(editor.key(), layout) })),

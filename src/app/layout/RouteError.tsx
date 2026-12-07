@@ -1,4 +1,4 @@
-import { Show, createSignal, onMount } from 'solid-js'
+import { Show, createSignal, onMount, untrack } from 'solid-js'
 import {
   type ReloadBlock,
   reloadApp,
@@ -22,8 +22,7 @@ export type RouteErrorProps = {
  */
 export function RouteError(props: RouteErrorProps) {
   // 오류마다 대체 화면을 새로 그리므로 처음 값만 봅니다.
-  // eslint-disable-next-line solid/reactivity
-  const asset = isAssetLoadError(props.error)
+  const asset = untrack(() => isAssetLoadError(props.error))
   const [blocked, setBlocked] = createSignal<ReloadBlock | null>(null)
   const blockedText = () => {
     const block = blocked()

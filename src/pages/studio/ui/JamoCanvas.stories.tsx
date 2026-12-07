@@ -1,11 +1,16 @@
 import type { Meta, StoryObj } from 'storybook-solidjs-vite'
 import { createEditor } from '../model/editor.ts'
+import { EditorContext } from '../model/editor-context.ts'
 import { JamoCanvas } from './JamoCanvas.tsx'
 
 const meta = {
   title: 'pages/studio/JamoCanvas',
   component: JamoCanvas,
-  render: () => <JamoCanvas editor={createEditor('L0')} />,
+  render: () => (
+    <EditorContext.Provider value={createEditor('L0')}>
+      <JamoCanvas />
+    </EditorContext.Provider>
+  ),
 } satisfies Meta
 
 export default meta
@@ -16,4 +21,10 @@ type Story = StoryObj
 export const Lead: Story = {}
 
 /** 자동으로 만들어지는 ㄲ: 점선은 ㄱ 두 개로 만든 뼈대 */
-export const Derived: Story = { render: () => <JamoCanvas editor={createEditor('L1')} /> }
+export const Derived: Story = {
+  render: () => (
+    <EditorContext.Provider value={createEditor('L1')}>
+      <JamoCanvas />
+    </EditorContext.Provider>
+  ),
+}

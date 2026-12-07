@@ -23,7 +23,7 @@ import {
 } from '@/entities/font'
 import { Tabs } from '@/shared/ui/tabs'
 import { boxToSvg } from '../lib/canvas-geometry.ts'
-import type { Editor } from '../model/editor.ts'
+import { useEditor } from '../model/editor-context.ts'
 import styles from './JamoPalette.module.css'
 
 const ROLES: readonly Role[] = ['L', 'V', 'T']
@@ -61,9 +61,8 @@ export function jamoStatus(key: JamoKey): string {
  * 편집할 자모·글자를 고르는 판. 초성·중성·종성과 영문, 숫자·기호 탭 안에 라디오 단추로 둡니다
  * (모든 탭이 한 라디오 묶음이라 지금 고친 것 하나만 골라져 있음).
  */
-export function JamoPalette(props: { editor: Editor }) {
-  // eslint-disable-next-line solid/reactivity -- 편집기 객체는 화면마다 한 번 만들어지고 바뀌지 않습니다.
-  const editor = props.editor
+export function JamoPalette() {
+  const editor = useEditor()
   const name = createUniqueId()
   const initialLatin = editor.latin()
   const [role, setRole] = createSignal<PaletteTab>(

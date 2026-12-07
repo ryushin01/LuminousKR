@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from 'storybook-solidjs-vite'
 import { createEditor } from '../model/editor.ts'
+import { EditorContext } from '../model/editor-context.ts'
 import { JamoPalette } from './JamoPalette.tsx'
 
 const meta = {
@@ -7,7 +8,9 @@ const meta = {
   component: JamoPalette,
   render: () => (
     <div style={{ 'max-width': '300px' }}>
-      <JamoPalette editor={createEditor('L0')} />
+      <EditorContext.Provider value={createEditor('L0')}>
+        <JamoPalette />
+      </EditorContext.Provider>
     </div>
   ),
 } satisfies Meta

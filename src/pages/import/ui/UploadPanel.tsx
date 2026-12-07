@@ -28,7 +28,12 @@ export function UploadPanel(props: { importer: Importer }) {
           event.preventDefault()
           setDragging(true)
         }}
-        onDragLeave={() => setDragging(false)}
+        onDragLeave={(event) => {
+          // 영역 안의 자식(파일 고르기 버튼 등)으로 옮겨 갈 때도 dragleave가 오므로, 영역 밖으로 나갔을 때만 끕니다.
+          const next = event.relatedTarget
+          if (next instanceof Node && event.currentTarget.contains(next)) return
+          setDragging(false)
+        }}
         onDrop={(event) => {
           event.preventDefault()
           setDragging(false)

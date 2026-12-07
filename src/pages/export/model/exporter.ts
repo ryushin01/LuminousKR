@@ -12,6 +12,7 @@ import {
   zipFiles,
 } from '@/entities/font'
 import { isAssetLoadError } from '@/shared/lib/app-update'
+import { RpcAbortError } from '@/shared/lib/worker-rpc'
 
 export type ExportState = 'idle' | 'building' | 'done' | 'error'
 
@@ -49,13 +50,6 @@ export type FamilyResult = {
   members: { weightClass: number; fileBase: string; result: BuildResult }[]
 }
 
-class AbortedError extends Error {
-  constructor() {
-    super('작업을 취소했습니다.')
-    this.name = 'AbortError'
-  }
-}
-
 /** 그 굵기 등급의 벌을 만들 프로젝트 (지금 굵기면 그대로, 아니면 그 등급의 획 굵기) */
 export function memberProject(project: FontProject, weightClass: number): FontProject {
   const plain = structuredClone(unwrap(project))
@@ -86,6 +80,7 @@ export function createExporter(build = buildFontFile, zip = zipFiles) {
   const [result, setResult] = createSignal<BuildResult | null>(null)
   const [family, setFamily] = createSignal<FamilyResult | null>(null)
   const [error, setError] = createSignal('')
+  const [resultHasLatin, setResultHasLatin] = createSignal(true)
   let locked = false
   let controller: AbortController | null = null
 
@@ -98,7 +93,7 @@ export function createExporter(build = buildFontFile, zip = zipFiles) {
     const snapshot = structuredClone(unwrap(fontProject))
     const members: FamilyResult['members'] = []
     for (const [index, weightClass] of weights.entries()) {
-      if (signal.aborted) throw new AbortedError()
+      if (signal.aborted) throw new RpcAbortError()
       setMember({ index, total: weights.length, weightClass })
       setProgress({ phase: 'compose', done: 0, total: totalGlyphs(formats.latin) })
       const project = memberProject(snapshot, weightClass)
@@ -147,6 +142,7 @@ export function createExporter(build = buildFontFile, zip = zipFiles) {
         const built = await build(fontProject, formats, { onProgress: setProgress, signal })
         setResult(built)
       }
+      setResultHasLatin(formats.latin)
       setState('done')
     } catch (cause) {
       if (cause instanceof Error && cause.name === 'AbortError') {
@@ -167,7 +163,7 @@ export function createExporter(build = buildFontFile, zip = zipFiles) {
     controller?.abort()
   }
 
-  return { state, progress, member, result, family, error, start, cancel }
+  return { state, progress, member, result, family, error, resultHasLatin, start, cancel }
 }
 
 export type Exporter = ReturnType<typeof createExporter>

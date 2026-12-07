@@ -3,7 +3,7 @@ import { jamoChar } from '@/entities/font'
 import { Button } from '@/shared/ui/button'
 import { StatusMessage } from '@/shared/ui/status-message'
 import { JAMO_CLASSES } from '../lib/jamo-raster.ts'
-import type { Editor } from '../model/editor.ts'
+import { useEditor } from '../model/editor-context.ts'
 import { guessJamo } from '../worker/jamo-guess-client.ts'
 import type { JamoCandidate } from '../worker/jamo-guess-protocol.ts'
 import styles from './JamoGuess.module.css'
@@ -27,9 +27,8 @@ export function jamoVerdict(target: string, top: JamoCandidate | undefined): str
  * AI 자모 확인: 그린 뼈대가 기본 자모 24자 중 어느 것에 가까운지 TensorFlow.js 모델로 알려 줍니다.
  * 처음 "지금 그림 확인"을 누를 때 워커와 모델을 받고, 그 뒤로는 그림을 고칠 때마다 다시 확인합니다.
  */
-export function JamoGuess(props: { editor: Editor; guess?: typeof guessJamo }) {
-  // eslint-disable-next-line solid/reactivity -- 편집기 객체와 확인 함수는 화면마다 한 번 정해지고 바뀌지 않습니다.
-  const { editor, guess = guessJamo } = props
+export function JamoGuess(props: { guess?: typeof guessJamo }) {
+  const editor = useEditor()
   const [armed, setArmed] = createSignal(false)
   const [phase, setPhase] = createSignal<Phase>('idle')
   const [candidates, setCandidates] = createSignal<JamoCandidate[]>([])
@@ -48,7 +47,7 @@ export function JamoGuess(props: { editor: Editor; guess?: typeof guessJamo }) {
     }
     if (phase() !== 'ready') setPhase('loading')
     try {
-      const result = await guess(list)
+      const result = await (props.guess ?? guessJamo)(list)
       if (id !== run) return
       setCandidates(result)
       setPhase('ready')

@@ -31,37 +31,13 @@ export function readSfntTables(sfnt: ArrayBuffer): { flavor: number; tables: Sfn
   return { flavor, tables }
 }
 
-type ByteTransform = {
-  writable: WritableStream<BufferSource>
-  readable: ReadableStream<Uint8Array>
-}
-
-async function pipeThrough(data: Uint8Array, transform: ByteTransform): Promise<Uint8Array> {
-  const source = new ReadableStream<Uint8Array>({
-    start(controller) {
-      controller.enqueue(data)
-      controller.close()
-    },
-  })
-  // CompressionStream은 BufferSource를 받으므로 Uint8Array 스트림에 그대로 이어도 됩니다.
-  const reader = source
-    .pipeThrough(transform as unknown as ReadableWritablePair<Uint8Array, Uint8Array>)
-    .getReader()
-  const chunks: Uint8Array[] = []
-  let total = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    chunks.push(value)
-    total += value.byteLength
-  }
-  const out = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    out.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return out
+/** 바이트를 압축·풀기 스트림에 한 번에 통과시킵니다(Response가 조각들을 하나로 모아 줌). */
+async function pipeThrough(
+  data: Uint8Array,
+  transform: CompressionStream | DecompressionStream,
+): Promise<Uint8Array> {
+  const stream = new Blob([data as BlobPart]).stream().pipeThrough(transform)
+  return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
 export function zlibCompress(data: Uint8Array): Promise<Uint8Array> {

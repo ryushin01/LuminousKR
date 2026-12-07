@@ -96,6 +96,18 @@ describe('글꼴 파일 만들기', () => {
       dispose()
     })
   })
+
+  it('다 만든 글꼴에 영문·숫자·문장부호가 들었는지 알려 줍니다(설치 안내 문구가 이것을 따름)', async () => {
+    const build = vi.fn(async () => fakeResult)
+    await createRoot(async (dispose) => {
+      const exporter = createExporter(build)
+      await exporter.start({ woff: false })
+      expect(exporter.resultHasLatin()).toBe(true)
+      await exporter.start({ woff: false, latin: false })
+      expect(exporter.resultHasLatin()).toBe(false)
+      dispose()
+    })
+  })
 })
 
 describe('글꼴 정보 검사', () => {

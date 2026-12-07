@@ -34,7 +34,7 @@ export function GlyphView(props: GlyphViewProps) {
           <rect class={styles.placeholder} x="380" y="440" width="240" height="120" rx="60" />
         }
       >
-        <path class={styles.path} d={props.glyph!.d} />
+        {(glyph) => <path class={styles.path} d={glyph().d} />}
       </Show>
     </svg>
   )

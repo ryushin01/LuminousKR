@@ -22,6 +22,7 @@ import { PageHeader } from '@/shared/ui/page-header'
 import { Panel } from '@/shared/ui/panel'
 import { StatusMessage } from '@/shared/ui/status-message'
 import { createEditor } from '../model/editor.ts'
+import { EditorContext } from '../model/editor-context.ts'
 import {
   EditorToolbar,
   LatinWidthField,
@@ -125,57 +126,59 @@ export function StudioPage() {
         </div>
       </PageHeader>
 
-      <div class={styles.workspace}>
-        <Panel title="자모·글자 고르기" class={styles.palette}>
-          <JamoPalette editor={editor} />
-        </Panel>
-
-        <Panel
-          title={`${editor.label()} 그리기`}
-          class={styles.editor}
-          description={
-            editor.isLatin()
-              ? '파란 안내선에 맞춰 뼈대를 그리면 굵기를 입힌 모양이 바로 나타납니다. 주황 점선 틀의 오른쪽 끝이 글자 너비입니다.'
-              : '주황 점선 틀 안에 뼈대를 그리면, 흐린 글자 안에서 어떻게 보이는지 바로 나타납니다.'
-          }
-        >
-          <Show when={editor.isLatin()} fallback={<LayoutPicker editor={editor} />}>
-            <LatinWidthField editor={editor} />
-          </Show>
-          <SourceNotice editor={editor} />
-          <EditorToolbar editor={editor} />
-          <JamoCanvas editor={editor} />
-          <StatusMessage class={styles.announce} message={editor.announcement()} />
-          <section class={styles.strokes} aria-labelledby="stroke-list-title">
-            <h3 id="stroke-list-title" class={styles.subTitle}>
-              획 목록
-            </h3>
-            <StrokeList editor={editor} />
-          </section>
-        </Panel>
-
-        <div class={styles.side}>
-          <Panel title={editor.isLatin() ? '앞뒤 글자와 함께 보기' : '배치별 미리보기'}>
-            <Show when={editor.isLatin()} fallback={<LayoutPreview editor={editor} />}>
-              <LatinPreview editor={editor} />
-            </Show>
+      <EditorContext.Provider value={editor}>
+        <div class={styles.workspace}>
+          <Panel title="자모·글자 고르기" class={styles.palette}>
+            <JamoPalette />
           </Panel>
-          <Show when={!editor.isLatin()}>
-            <Panel
-              title="AI 자모 확인"
-              description="그린 뼈대가 기본 자모 24자 중 어느 것에 가까운지 TensorFlow.js 모델이 이 기기 안에서 알려 줍니다."
-            >
-              <JamoGuess editor={editor} />
-            </Panel>
-          </Show>
+
           <Panel
-            title="획 스타일"
-            description="바꾸면 한글 11,172자와 영문·숫자·문장부호에 한꺼번에 적용됩니다."
+            title={`${editor.label()} 그리기`}
+            class={styles.editor}
+            description={
+              editor.isLatin()
+                ? '파란 안내선에 맞춰 뼈대를 그리면 굵기를 입힌 모양이 바로 나타납니다. 주황 점선 틀의 오른쪽 끝이 글자 너비입니다.'
+                : '주황 점선 틀 안에 뼈대를 그리면, 흐린 글자 안에서 어떻게 보이는지 바로 나타납니다.'
+            }
           >
-            <StylePanel showMetrics />
+            <Show when={editor.isLatin()} fallback={<LayoutPicker />}>
+              <LatinWidthField />
+            </Show>
+            <SourceNotice />
+            <EditorToolbar />
+            <JamoCanvas />
+            <StatusMessage class={styles.announce} message={editor.announcement()} />
+            <section class={styles.strokes} aria-labelledby="stroke-list-title">
+              <h3 id="stroke-list-title" class={styles.subTitle}>
+                획 목록
+              </h3>
+              <StrokeList />
+            </section>
           </Panel>
+
+          <div class={styles.side}>
+            <Panel title={editor.isLatin() ? '앞뒤 글자와 함께 보기' : '배치별 미리보기'}>
+              <Show when={editor.isLatin()} fallback={<LayoutPreview />}>
+                <LatinPreview />
+              </Show>
+            </Panel>
+            <Show when={!editor.isLatin()}>
+              <Panel
+                title="AI 자모 확인"
+                description="그린 뼈대가 기본 자모 24자 중 어느 것에 가까운지 TensorFlow.js 모델이 이 기기 안에서 알려 줍니다."
+              >
+                <JamoGuess />
+              </Panel>
+            </Show>
+            <Panel
+              title="획 스타일"
+              description="바꾸면 한글 11,172자와 영문·숫자·문장부호에 한꺼번에 적용됩니다."
+            >
+              <StylePanel showMetrics />
+            </Panel>
+          </div>
         </div>
-      </div>
+      </EditorContext.Provider>
     </div>
   )
 }

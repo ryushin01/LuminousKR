@@ -48,6 +48,7 @@ export function useUndoShortcuts(): void {
     if (action === 'undo') undo()
     else redo()
   }
-  onMount(() => document.addEventListener('keydown', onKeyDown))
-  onCleanup(() => document.removeEventListener('keydown', onKeyDown))
+  const listening = new AbortController()
+  onMount(() => document.addEventListener('keydown', onKeyDown, { signal: listening.signal }))
+  onCleanup(() => listening.abort())
 }

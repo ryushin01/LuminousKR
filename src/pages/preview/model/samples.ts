@@ -18,4 +18,5 @@ export const SAMPLES: Record<SampleId, { label: string; text: string; source?: s
   },
 }
 
-export const SAMPLE_IDS = Object.keys(SAMPLES) as SampleId[]
+/** 견본 글 단추 차례 */
+export const SAMPLE_IDS: readonly SampleId[] = ['squirrel', 'kiss', 'stars', 'stroke']
