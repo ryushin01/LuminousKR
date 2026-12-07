@@ -1,23 +1,21 @@
+/**
+ * 자동 저장에 관한 알림 카드(다른 탭에서 불러옴, 저장 실패, 읽지 못한 작업 보관 등)를 그립니다.
+ * 데이터는 모두 속성으로 받는 "그리기만 하는" 부품입니다(실제 상태는 AutosaveStatus.tsx가 연결).
+ */
 import { For, Show } from 'solid-js'
 import { Button } from '@/shared/ui/button'
 import { Icon } from '@/shared/ui/icon'
 import { NoticeActions, NoticeCard, NoticeMessage } from '@/shared/ui/notice-card'
 
+// quota: 저장 공간이 가득 참, unavailable: 브라우저가 저장소를 막음
 export type SaveFailure = 'quota' | 'unavailable'
 
+// 알림이 받는 속성
 export type AutosaveNoticeProps = {
-  /** 다른 탭에서 바뀐 작업을 방금 불러왔는지 */
   synced: boolean
-  /** 마지막 자동 저장이 실패한 까닭 */
   failure: SaveFailure | null
-  /** 따로 보관한 읽지 못한 원문 수 */
   keptCount: number
-  /**
-   * 보관하지 못한 읽지 못한 원문. paused: 버리기 전까지 자동 저장을 멈춤,
-   * memory: 이 탭에만 있음(닫으면 사라짐), null: 없음
-   */
   inPlace: 'paused' | 'memory' | null
-  /** 다른 탭이 이 탭이 읽지 못하는 형식으로 저장해 자동 저장을 멈췄는지 */
   pausedByOtherTab: boolean
   onDownloadKept: (index: number) => void
   onDiscardKept: () => void
@@ -26,6 +24,7 @@ export type AutosaveNoticeProps = {
   onReload: () => void
 }
 
+// 저장 실패 까닭마다 안내 글
 const FAILURE_TEXT: Record<SaveFailure, string> = {
   quota:
     '자동 저장하지 못했습니다. 이 브라우저의 저장 공간이 가득 찼습니다. 작업을 잃지 않도록 작업실이나 내보내기에서 프로젝트 파일(.json)로 저장해 두세요.',
@@ -36,6 +35,7 @@ const FAILURE_TEXT: Record<SaveFailure, string> = {
 const KEPT_TEXT =
   '저장된 작업을 열지 못해 기본 글꼴로 시작했습니다. 원래 작업은 지우지 않고 따로 보관했으니 받아 두세요.'
 
+// as const: 글자를 일반 string이 아니라 정확한 값으로 고정해, 위 키('paused'·'memory')로만 읽게 합니다
 const IN_PLACE_TEXT = {
   paused:
     "저장된 작업을 열지 못해 기본 글꼴로 시작했습니다. 저장 공간이 모자라 원래 작업을 따로 보관하지 못해 자동 저장을 멈췄습니다. 원래 작업을 받아 두고 '원래 작업 버리기'를 누르면 다시 저장합니다.",
@@ -49,11 +49,9 @@ const OTHER_TAB_TEXT =
 const SYNCED_TEXT =
   '다른 탭에서 바뀐 작업을 불러왔습니다. 이 탭의 되돌리기 기록은 여기서 새로 시작합니다.'
 
-/**
- * 자동 저장 알림. 상태(불러옴)와 경고(저장 실패, 멈춤, 읽지 못한 작업) 영역은 처음부터 DOM에 두고 글자만 바꿉니다.
- * 원문은 하나씩 받습니다(한 번에 여러 파일을 받으면 브라우저가 막을 수 있음).
- */
+// 자동 저장 알림. 상태(불러옴)와 경고(저장 실패, 멈춤, 읽지 못한 작업) 영역은 처음부터 DOM에 두고 글자만 바꿉니다.
 export function AutosaveNotice(props: AutosaveNoticeProps) {
+  // 해당하는 안내 글을 모아 공백으로 잇습니다. 하나도 없으면 빈 글자
   const alertText = () =>
     [
       props.pausedByOtherTab ? OTHER_TAB_TEXT : '',
@@ -63,10 +61,12 @@ export function AutosaveNotice(props: AutosaveNoticeProps) {
     ]
       .filter(Boolean)
       .join(' ')
+  // 보관한 작업이 여럿이면 번호를 붙여 버튼 이름을 구분합니다
   const keptLabel = (index: number) =>
     props.keptCount > 1 ? `보관한 작업 ${index + 1} 받기` : '보관한 작업 받기'
 
   return (
+    // 알릴 것이 있을 때만 카드를 보이게 합니다
     <NoticeCard active={props.synced || alertText() !== ''}>
       <NoticeMessage role="status">{props.synced ? SYNCED_TEXT : ''}</NoticeMessage>
       <NoticeMessage role="alert" tone="danger">
@@ -94,6 +94,7 @@ export function AutosaveNotice(props: AutosaveNoticeProps) {
       </Show>
       <Show when={props.keptCount > 0}>
         <NoticeActions>
+          {/* 0부터 keptCount-1까지의 번호 배열을 만들어 보관한 작업마다 받기 버튼을 그립니다 */}
           <For each={Array.from({ length: props.keptCount }, (_, i) => i)}>
             {(index) => (
               <Button size="small" variant="secondary" onClick={() => props.onDownloadKept(index)}>
