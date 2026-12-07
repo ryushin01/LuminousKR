@@ -39,7 +39,7 @@ export function markWorkerRestart<E extends Error>(error: E): E & { restartWorke
 }
 
 const needsRestart = (error: unknown) =>
-  error instanceof Error && (error as { restartWorker?: unknown }).restartWorker === true
+  error instanceof Error && 'restartWorker' in error && error.restartWorker === true
 
 /** 워커 쪽: 요청을 받아 처리기를 부르고 응답합니다. */
 export function serveRpc(scope: WorkerScopeLike, handlers: Handlers): void {
@@ -70,6 +70,17 @@ export function serveRpc(scope: WorkerScopeLike, handlers: Handlers): void {
       scope.postMessage({ id, kind: 'error', message, name, restart } satisfies RpcResponse)
     }
   })
+}
+
+/** 워커 파일 안에서: 그 워커의 전역 객체(self)로 요청을 받습니다. */
+export function serveRpcInWorker(handlers: Handlers): void {
+  serveRpc(
+    {
+      postMessage: (message, transfer) => globalThis.postMessage(message, { transfer }),
+      addEventListener: (type, listener) => globalThis.addEventListener(type, listener),
+    },
+    handlers,
+  )
 }
 
 export type MethodSpec = { payload: unknown; result: unknown; progress?: unknown }

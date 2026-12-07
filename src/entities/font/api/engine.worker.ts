@@ -3,7 +3,7 @@
  */
 import { contoursToSvgPath } from '@/shared/lib/geometry'
 import { createZip } from '@/shared/lib/zip'
-import { serveRpc, type WorkerScopeLike } from '@/shared/lib/worker-rpc'
+import { serveRpcInWorker } from '@/shared/lib/worker-rpc'
 import { buildFont } from '../lib/build-font.ts'
 import { ComponentCache, Composer } from '../lib/composer.ts'
 import { ASCENDER } from '../lib/outline.ts'
@@ -25,7 +25,7 @@ function composerFor(project: FontProject, revision: number): Composer {
   return current.composer
 }
 
-serveRpc(self as unknown as WorkerScopeLike, {
+serveRpcInWorker({
   render(payload: EngineMethods['render']['payload']): RenderedGlyph[] {
     const composer = composerFor(payload.project, payload.revision)
     return payload.items.map((item) => {

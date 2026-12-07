@@ -1,4 +1,6 @@
 import { createEffect, onMount } from 'solid-js'
+import { SYLLABLE_COUNT } from '@/shared/lib/hangul'
+import { HANGUL_GLYPHS } from '../model/exporter.ts'
 import styles from './ConstellationProgress.module.css'
 
 /** 초성 19개 묶음(가로 28 종성 × 세로 21 중성)을 5×4로 늘어놓은 11,172칸 */
@@ -8,7 +10,8 @@ const BLOCKS_PER_ROW = 5
 const CELL = 4
 const GAP = 1
 const BLOCK_GAP = 10
-const COMPAT = 51
+/** 음절보다 먼저 조합하는 호환 자모 수 (진행 수에서 빼야 음절 칸과 맞음) */
+const COMPAT = HANGUL_GLYPHS - SYLLABLE_COUNT
 const BLOCK_W = COLS_PER_BLOCK * (CELL + GAP)
 const BLOCK_H = ROWS_PER_BLOCK * (CELL + GAP)
 const WIDTH = BLOCKS_PER_ROW * BLOCK_W + (BLOCKS_PER_ROW - 1) * BLOCK_GAP
@@ -35,7 +38,7 @@ export function ConstellationProgress(props: { done: number; complete: boolean }
   const reset = (context: CanvasRenderingContext2D) => {
     context.clearRect(0, 0, WIDTH, HEIGHT)
     context.fillStyle = 'rgba(255,255,255,0.07)'
-    for (let i = 0; i < 11_172; i++) {
+    for (let i = 0; i < SYLLABLE_COUNT; i++) {
       const [x, y] = cellPosition(i)
       context.fillRect(x, y, CELL, CELL)
     }
@@ -55,7 +58,10 @@ export function ConstellationProgress(props: { done: number; complete: boolean }
   createEffect(() => {
     const context = canvas?.getContext('2d')
     if (!context) return
-    const target = Math.max(0, Math.min(11_172, (props.complete ? 11_223 : props.done) - COMPAT))
+    const target = Math.max(
+      0,
+      Math.min(SYLLABLE_COUNT, (props.complete ? HANGUL_GLYPHS : props.done) - COMPAT),
+    )
     if (target < lit) reset(context)
     context.fillStyle = '#ffe9d4'
     context.shadowColor = 'rgba(255,140,70,0.9)'

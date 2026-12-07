@@ -432,14 +432,12 @@ export function startProjectSync(): () => void {
   const onVisibility = () => {
     if (document.visibilityState === 'hidden') flushProjectSave()
   }
-  window.addEventListener('storage', onStorage)
-  window.addEventListener('pagehide', onPageHide)
-  document.addEventListener('visibilitychange', onVisibility)
-  return () => {
-    window.removeEventListener('storage', onStorage)
-    window.removeEventListener('pagehide', onPageHide)
-    document.removeEventListener('visibilitychange', onVisibility)
-  }
+  const listening = new AbortController()
+  const { signal } = listening
+  window.addEventListener('storage', onStorage, { signal })
+  window.addEventListener('pagehide', onPageHide, { signal })
+  document.addEventListener('visibilitychange', onVisibility, { signal })
+  return () => listening.abort()
 }
 
 /** 테스트용: 저장소를 기본 프리셋으로 되돌리고 기록·알림을 비웁니다. */

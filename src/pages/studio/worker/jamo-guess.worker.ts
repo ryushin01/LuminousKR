@@ -5,7 +5,7 @@
 import * as tf from '@tensorflow/tfjs-core'
 import '@tensorflow/tfjs-backend-cpu'
 import { loadLayersModel, type LayersModel } from '@tensorflow/tfjs-layers'
-import { serveRpc, type WorkerScopeLike } from '@/shared/lib/worker-rpc'
+import { serveRpcInWorker } from '@/shared/lib/worker-rpc'
 import { RASTER_SIZE, rasterizeStrokes, topCandidates } from '../lib/jamo-raster.ts'
 import type { JamoGuessMethods } from './jamo-guess-protocol.ts'
 import modelJson from './jamo-model/model.json'
@@ -34,7 +34,7 @@ function loadModel(): Promise<LayersModel> {
   return loading
 }
 
-serveRpc(self as unknown as WorkerScopeLike, {
+serveRpcInWorker({
   async guess(payload: JamoGuessMethods['guess']['payload']) {
     const model = await loadModel()
     const image = rasterizeStrokes(payload.strokes)

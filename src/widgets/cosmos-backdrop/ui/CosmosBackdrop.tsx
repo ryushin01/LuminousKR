@@ -1,4 +1,4 @@
-import { createEffect, createSignal, on, onCleanup, onMount } from 'solid-js'
+import { createEffect, createSignal, on, onCleanup, onMount, untrack } from 'solid-js'
 import { type CosmosRenderer, createCosmosRenderer } from '../lib/renderer.ts'
 import styles from './CosmosBackdrop.module.css'
 
@@ -52,8 +52,7 @@ export function CosmosBackdrop(props: CosmosBackdropProps) {
   let lastTick = 0
   let dimFrame = 0
   // 밝기 애니메이션의 시작값으로 처음 값만 씁니다(이후 변화는 아래 효과에서 처리).
-  // eslint-disable-next-line solid/reactivity
-  let dim = props.dim
+  let dim = untrack(() => props.dim)
 
   const draw = () => renderer?.render(elapsed / 1000, dim)
 
@@ -104,15 +103,22 @@ export function CosmosBackdrop(props: CosmosBackdropProps) {
     start()
   }
 
+  const listening = new AbortController()
+
   onMount(() => {
-    canvas.addEventListener('webglcontextlost', (event) => {
-      event.preventDefault()
-      stop()
-      renderer = null
-      setSupported(false)
-    })
-    window.addEventListener('resize', resize)
-    document.addEventListener('visibilitychange', onVisibility)
+    const { signal } = listening
+    canvas.addEventListener(
+      'webglcontextlost',
+      (event) => {
+        event.preventDefault()
+        stop()
+        renderer = null
+        setSupported(false)
+      },
+      { signal },
+    )
+    window.addEventListener('resize', resize, { signal })
+    document.addEventListener('visibilitychange', onVisibility, { signal })
     const cancelInit = afterFirstPaint(() => void init())
     onCleanup(cancelInit)
   })
@@ -155,8 +161,7 @@ export function CosmosBackdrop(props: CosmosBackdropProps) {
     disposed = true
     stop()
     cancelAnimationFrame(dimFrame)
-    window.removeEventListener('resize', resize)
-    document.removeEventListener('visibilitychange', onVisibility)
+    listening.abort()
     renderer?.dispose()
   })
 

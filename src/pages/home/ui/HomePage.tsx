@@ -36,13 +36,13 @@ const STEPS = [
 export function HomePage() {
   usePageTitle('한글 모듈 글꼴 조합기')
   const [weight, setWeight] = createSignal(76)
-  // sourceWithStyle가 돌려준 함수는 createRenderedGlyphs 안의 추적 범위에서 읽힙니다.
-  // eslint-disable-next-line solid/reactivity
-  const heroSource = sourceWithStyle(() => ({ weight: weight() }))
   const heroItems = createMemo<RenderItem[]>(() =>
     [...HERO_TEXT].map((char) => ({ type: 'char', char })),
   )
-  const heroGlyphs = createRenderedGlyphs(heroItems, heroSource)
+  const heroGlyphs = createRenderedGlyphs(
+    heroItems,
+    sourceWithStyle(() => ({ weight: weight() })),
+  )
   const layoutItems = createMemo<RenderItem[]>(() =>
     LAYOUT_IDS.map((id) => ({ type: 'char', char: LAYOUT_INFO[id].sample })),
   )

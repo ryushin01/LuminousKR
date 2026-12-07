@@ -1,4 +1,11 @@
-export { RpcAbortError, RpcClient, WorkerLoadError, markWorkerRestart, serveRpc } from './rpc.ts'
+export {
+  RpcAbortError,
+  RpcClient,
+  WorkerLoadError,
+  markWorkerRestart,
+  serveRpc,
+  serveRpcInWorker,
+} from './rpc.ts'
 export type {
   CallOptions,
   RpcClientOptions,

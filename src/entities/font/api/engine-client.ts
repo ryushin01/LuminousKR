@@ -1,5 +1,5 @@
 import { unwrap } from 'solid-js/store'
-import { isAssetLoadError, reportAssetLoadFailure } from '@/shared/lib/app-update'
+import { reportIfAssetLoadError } from '@/shared/lib/app-update'
 import { RpcClient, type RpcClientOptions } from '@/shared/lib/worker-rpc'
 import type { BuildProgress, BuildRequest, BuildResult } from '../lib/build-font.ts'
 import type { FontProject } from '../model/types.ts'
@@ -17,11 +17,7 @@ const createWorker = () =>
  * - build: 11,172자 전체 글꼴 만들기 (몇 초 걸려도 미리보기를 막지 않게 따로)
  */
 /** 워커 스크립트를 받지 못하면(배포 뒤 이전 파일 삭제, 연결 끊김) 앱 전체에 새로 고침을 안내합니다. */
-const options: RpcClientOptions = {
-  onWorkerError: (error) => {
-    if (isAssetLoadError(error)) reportAssetLoadFailure()
-  },
-}
+const options: RpcClientOptions = { onWorkerError: reportIfAssetLoadError }
 const live = new RpcClient<EngineMethods>(createWorker, options)
 const builder = new RpcClient<EngineMethods>(createWorker, options)
 

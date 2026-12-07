@@ -72,23 +72,30 @@ export function ExportPage() {
   }
 
   // 다 만든 글꼴 파일을 그대로 등록해 이 화면에서 써 봅니다.
+  // 결과가 다시 바뀌었거나 화면을 떠난 뒤 늦게 끝난 등록은 버립니다(옛 글꼴이 새 글꼴을 덮거나 남지 않게).
+  let loadToken = 0
   createEffect(() => {
     const result = exporter.result()
     if (!result) return
+    const token = ++loadToken
     resultFamilySeq += 1
     const name = `Luminous Export ${resultFamilySeq}`
     const face = new FontFace(name, result.otf.slice(0))
     face
       .load()
       .then(() => {
+        if (token !== loadToken) return
         document.fonts.add(face)
         if (resultFace) document.fonts.delete(resultFace)
         resultFace = face
         setResultFamily(name)
       })
-      .catch(() => setResultFamily(undefined))
+      .catch(() => {
+        if (token === loadToken) setResultFamily(undefined)
+      })
   })
   onCleanup(() => {
+    loadToken += 1
     exporter.cancel()
     if (resultFace) document.fonts.delete(resultFace)
   })
@@ -396,8 +403,11 @@ export function ExportPage() {
                 </Show>
                 <p class={styles.install}>
                   OTF 파일을 두 번 눌러 설치하면 다른 프로그램에서도 쓸 수 있습니다. 웹에서는
-                  WOFF2(옛 브라우저까지는 WOFF) 파일을 @font-face로 연결하세요. 영문·숫자·문장부호는
-                  들어 있지 않아 다른 글꼴로 보입니다.
+                  WOFF2(옛 브라우저까지는 WOFF) 파일을 @font-face로 연결하세요.
+                  <Show when={!exporter.resultHasLatin()}>
+                    {' '}
+                    영문·숫자·문장부호는 들어 있지 않아 다른 글꼴로 보입니다.
+                  </Show>
                 </p>
               </div>
             )}

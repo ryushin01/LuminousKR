@@ -8,6 +8,7 @@ import {
   fontProject,
   frameBox,
   homeLayout,
+  isJamoKey,
   jamoLabel,
   strokeFromSyllable,
 } from '@/entities/font'
@@ -156,7 +157,9 @@ export function createImporter(deps: Deps = DEFAULT_DEPS) {
       const skipped: string[] = []
       let accepted = 0
       for (const cell of result.cells) {
-        const key = cell.key as JamoKey
+        // 워커가 돌려준 칸 이름이 자모 열쇠가 아니면(양식과 앱 판이 다를 때) 건너뜁니다.
+        if (!isJamoKey(cell.key)) continue
+        const key = cell.key
         // 한도를 넘는 그림을 넣으면 자동 저장한 작업을 다음에 열 수 없으므로 후보로 받지 않습니다.
         const problem = drawingLimitError(cell.strokes)
         if (problem) {

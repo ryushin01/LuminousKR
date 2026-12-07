@@ -1,5 +1,5 @@
 import type { Stroke } from '@/entities/font'
-import { isAssetLoadError, reportAssetLoadFailure } from '@/shared/lib/app-update'
+import { reportIfAssetLoadError } from '@/shared/lib/app-update'
 import { RpcClient } from '@/shared/lib/worker-rpc'
 import type { JamoCandidate, JamoGuessMethods } from './jamo-guess-protocol.ts'
 
@@ -10,11 +10,7 @@ const client = new RpcClient<JamoGuessMethods>(
       type: 'module',
       name: 'luminous-jamo-guess',
     }),
-  {
-    onWorkerError: (error) => {
-      if (isAssetLoadError(error)) reportAssetLoadFailure()
-    },
-  },
+  { onWorkerError: reportIfAssetLoadError },
 )
 
 /** 편집기 저장소의 프록시를 워커로 보낼 수 있는 보통 객체로 옮깁니다. */

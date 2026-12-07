@@ -1,4 +1,3 @@
-/* eslint-disable solid/reactivity -- 이 파일의 함수들은 화면의 이벤트 처리기에서만 불립니다. */
 import { batch, createMemo, createSignal } from 'solid-js'
 import {
   type Box,
@@ -210,8 +209,10 @@ export function createEditor(
     const smooth = tool() === 'curve'
     const stroke: PlacedStroke = { kind: 'path', points, closed, smooth }
     let id = ''
+    const where = target()
+    const frame = box()
     editProject((draft) => {
-      id = addStroke(draft, target(), box(), stroke)
+      id = addStroke(draft, where, frame, stroke)
     })
     setPending([])
     setSelectedId(id)
@@ -248,8 +249,10 @@ export function createEditor(
       if (samePoint(first, p) || strokesFull()) return
       const stroke = ellipseFromCorners(first, p)
       let id = ''
+      const where = target()
+      const frame = box()
       editProject((draft) => {
-        id = addStroke(draft, target(), box(), stroke)
+        id = addStroke(draft, where, frame, stroke)
       })
       setPending([])
       setSelectedId(id)
@@ -308,13 +311,15 @@ export function createEditor(
   function deleteSelected() {
     const id = selectedId()
     if (!id) return
-    editProject((draft) => removeStroke(draft, target(), id))
+    const where = target()
+    editProject((draft) => removeStroke(draft, where, id))
     setSelectedId(null)
     say(`획을 지웠습니다. 남은 획 ${ownStrokes().length}개`)
   }
 
   function deleteStroke(id: string) {
-    editProject((draft) => removeStroke(draft, target(), id))
+    const where = target()
+    editProject((draft) => removeStroke(draft, where, id))
     if (selectedId() === id) setSelectedId(null)
     say(`획을 지웠습니다. 남은 획 ${ownStrokes().length}개`)
   }
@@ -324,19 +329,24 @@ export function createEditor(
     const id = selectedId()
     if (!id) return
     const step = 1 / divisions()
-    editProject((draft) => moveStroke(draft, target(), box(), id, { x: dx * step, y: dy * step }), {
+    const where = target()
+    const frame = box()
+    editProject((draft) => moveStroke(draft, where, frame, id, { x: dx * step, y: dy * step }), {
       coalesce: `nudge-${id}`,
     })
   }
 
   function toggleSmooth(id: string, smooth: boolean) {
-    editProject((draft) => setStrokeSmooth(draft, target(), id, smooth))
+    const where = target()
+    editProject((draft) => setStrokeSmooth(draft, where, id, smooth))
   }
 
   /** 꼭짓점 끌기 */
   function dragNode(id: string, index: number, raw: Point) {
     const p = normalize(raw)
-    editProject((draft) => moveNode(draft, target(), box(), id, index, p), {
+    const where = target()
+    const frame = box()
+    editProject((draft) => moveNode(draft, where, frame, id, index, p), {
       coalesce: `drag-${id}-${index}`,
     })
   }
@@ -353,7 +363,9 @@ export function createEditor(
       say(`가져오지 못했습니다. ${problem} 바탕이 되는 자모의 획을 줄인 뒤 다시 가져와 주세요.`)
       return
     }
-    editProject((draft) => adoptStrokes(draft, target(), box(), strokes))
+    const where = target()
+    const frame = box()
+    editProject((draft) => adoptStrokes(draft, where, frame, strokes))
     say(
       isLatin()
         ? '기본 뼈대를 가져왔습니다. 이제 직접 고칠 수 있습니다.'
@@ -364,7 +376,8 @@ export function createEditor(
   }
 
   function clearAll() {
-    editProject((draft) => clearDrawing(draft, target()))
+    const where = target()
+    editProject((draft) => clearDrawing(draft, where))
     setSelectedId(null)
     setPending([])
     say(
@@ -376,7 +389,8 @@ export function createEditor(
 
   /** 직접 그린 것을 지우고 자동(파생)·기본 그림(영문은 기본 뼈대)으로 되돌립니다. */
   function revert() {
-    editProject((draft) => removeDrawing(draft, target()))
+    const where = target()
+    editProject((draft) => removeDrawing(draft, where))
     setSelectedId(null)
     setPending([])
     say(

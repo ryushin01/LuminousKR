@@ -1,4 +1,5 @@
 import { type JSX, Show, createUniqueId } from 'solid-js'
+import { Dynamic } from 'solid-js/web'
 import styles from './Panel.module.css'
 
 export type PanelProps = {
@@ -20,24 +21,12 @@ export function Panel(props: PanelProps) {
     <section class={`${styles.panel} ${props.class ?? ''}`} aria-labelledby={id}>
       <div class={styles.head}>
         <div class={styles.titles}>
-          <Show
-            when={props.headingLevel === 3}
-            fallback={
-              <h2 id={id} class={styles.title}>
-                <Show when={props.number}>
-                  <span class={`${styles.number} numeric`}>{props.number}</span>
-                </Show>
-                {props.title}
-              </h2>
-            }
-          >
-            <h3 id={id} class={styles.title}>
-              <Show when={props.number}>
-                <span class={`${styles.number} numeric`}>{props.number}</span>
-              </Show>
-              {props.title}
-            </h3>
-          </Show>
+          <Dynamic component={props.headingLevel === 3 ? 'h3' : 'h2'} id={id} class={styles.title}>
+            <Show when={props.number}>
+              <span class={`${styles.number} numeric`}>{props.number}</span>
+            </Show>
+            {props.title}
+          </Dynamic>
           <Show when={props.description}>
             <p class={styles.description}>{props.description}</p>
           </Show>

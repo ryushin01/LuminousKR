@@ -62,6 +62,8 @@ test('11,172자 글꼴을 만들고 OTF·WOFF·WOFF2 파일을 받습니다 (두
   await expect(
     page.getByText('방금 만든 글꼴 파일을 이 화면에 등록해 그린 글입니다.'),
   ).toBeVisible()
+  // 영문을 넣어 만들었으므로 "영문이 들어 있지 않다"는 설치 안내는 보이지 않습니다.
+  await expect(page.getByText(/영문·숫자·문장부호는 들어 있지 않아/)).toHaveCount(0)
   expect(consoleErrors).toEqual([])
 })
 
@@ -72,6 +74,7 @@ test('영문·숫자·문장부호를 끄면 한글만 넣은 글꼴을 만듭�
   await expect(page.getByRole('status').filter({ hasText: '글리프 11,225개' })).toBeVisible({
     timeout: 60_000,
   })
+  await expect(page.getByText(/영문·숫자·문장부호는 들어 있지 않아/)).toBeVisible()
 })
 
 test('글꼴 이름을 비우고 만들면 원인을 알리고 그 칸으로 초점을 옮깁니다', async ({ page }) => {

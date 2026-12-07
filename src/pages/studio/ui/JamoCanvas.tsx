@@ -14,7 +14,7 @@ import {
 import { boxToSvg, strokeToSvgPath, toSvg, fromSvg } from '../lib/canvas-geometry.ts'
 import { type Press, isDoubleTap } from '../lib/double-tap.ts'
 import { ellipseFromCorners } from '../lib/drawing-ops.ts'
-import type { Editor } from '../model/editor.ts'
+import { useEditor } from '../model/editor-context.ts'
 import styles from './JamoCanvas.module.css'
 
 /** 영문 판의 가로 안내선 (위에서부터) */
@@ -37,9 +37,8 @@ const ARROWS: Record<string, [number, number]> = {
 }
 
 /** 뼈대를 그리는 판. 화면 표시는 SVG, 조작은 포인터와 키보드 모두 됩니다. */
-export function JamoCanvas(props: { editor: Editor }) {
-  // eslint-disable-next-line solid/reactivity -- 편집기 객체는 화면마다 한 번 만들어지고 바뀌지 않습니다.
-  const editor = props.editor
+export function JamoCanvas() {
+  const editor = useEditor()
   const helpId = createUniqueId()
   let svg!: SVGSVGElement
   let surface!: HTMLDivElement

@@ -10,7 +10,7 @@ import {
   latinLabel,
 } from '@/entities/font'
 import { formatNumber } from '@/shared/lib/format'
-import type { Editor } from '../model/editor.ts'
+import { useEditor } from '../model/editor-context.ts'
 import styles from './LatinPreview.module.css'
 
 /** 글자 사이를 보는 관례적인 앞뒤 글자: 곧은 글자(H n 1) 사이와 둥근 글자(O o 0) 사이 */
@@ -32,9 +32,8 @@ const TOP = ASCENDER - LATIN_ASCENT - 40
 const HEIGHT = LATIN_ASCENT - LATIN_DESCENT + 80
 
 /** 고르는 영문 글자를 앞뒤 글자 사이에 넣어, 글자 너비와 글자 사이를 봅니다. */
-export function LatinPreview(props: { editor: Editor }) {
-  // eslint-disable-next-line solid/reactivity -- 편집기 객체는 화면마다 한 번 만들어지고 바뀌지 않습니다.
-  const editor = props.editor
+export function LatinPreview() {
+  const editor = useEditor()
   const words = () => contextWords(editor.latin() ?? 'H')
   const items = createMemo<RenderItem[]>(() =>
     [...words().join('')].map((char) => ({ type: 'char', char })),

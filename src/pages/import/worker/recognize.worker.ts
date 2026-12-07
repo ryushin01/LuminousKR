@@ -2,7 +2,7 @@
  * 손글씨 인식 워커: 그림 해독, 원근 바로잡기, 세선화·뼈대 추적을 모두 메인 스레드 밖에서 합니다.
  */
 import { type GrayImage, rgbaToGray } from '@/shared/lib/image'
-import { serveRpc, type WorkerScopeLike } from '@/shared/lib/worker-rpc'
+import { serveRpcInWorker } from '@/shared/lib/worker-rpc'
 import { recognizePage, recognizeSingle } from '../lib/recognize.ts'
 import type { RecognizeMethods } from './recognize-protocol.ts'
 
@@ -36,7 +36,7 @@ function rasterToPng(raster: GrayImage): Promise<Blob> {
   return canvas.convertToBlob({ type: 'image/png' })
 }
 
-serveRpc(self as unknown as WorkerScopeLike, {
+serveRpcInWorker({
   async page(payload: RecognizeMethods['page']['payload']) {
     const result = recognizePage(bitmapToGray(payload.bitmap), payload.geometry, payload.options)
     if (!result.ok) return result

@@ -15,16 +15,16 @@ import { Icon } from '@/shared/ui/icon'
 import { RangeField } from '@/shared/ui/range-field'
 import { Segmented } from '@/shared/ui/segmented'
 import { SelectField } from '@/shared/ui/select-field'
-import { TOOL_LABEL, type Editor, type Tool } from '../model/editor.ts'
+import { TOOL_LABEL, type Tool } from '../model/editor.ts'
+import { useEditor } from '../model/editor-context.ts'
 import styles from './EditorControls.module.css'
 
 const TOOLS: readonly Tool[] = ['line', 'curve', 'ellipse', 'select']
 const TOOL_ICON = { line: 'line', curve: 'curve', ellipse: 'ellipse', select: 'pointer' } as const
 
 /** 배치(벌) 고르기: 같은 자모라도 놓이는 모양마다 따로 그릴 수 있습니다. */
-export function LayoutPicker(props: { editor: Editor }) {
-  // eslint-disable-next-line solid/reactivity -- 편집기 객체는 화면마다 한 번 만들어지고 바뀌지 않습니다.
-  const editor = props.editor
+export function LayoutPicker() {
+  const editor = useEditor()
   const hasVariant = (id: LayoutId) =>
     id === homeLayout(editor.key())
       ? Boolean(fontProject.jamo[editor.key()]?.base)
@@ -61,9 +61,8 @@ export function LayoutPicker(props: { editor: Editor }) {
  * 영문 글자의 너비. 뼈대 틀의 오른쪽 경계를 옮겨 다음 글자와의 거리를 정합니다(획은 늘어나지 않음).
  * 값은 뼈대 틀 높이를 100으로 본 너비이고, 보여 주는 값은 글꼴에 들어갈 글자 너비(글꼴 단위)입니다.
  */
-export function LatinWidthField(props: { editor: Editor }) {
-  // eslint-disable-next-line solid/reactivity -- 편집기 객체는 화면마다 한 번 만들어지고 바뀌지 않습니다.
-  const editor = props.editor
+export function LatinWidthField() {
+  const editor = useEditor()
   return (
     <RangeField
       label="이 글자의 너비"
@@ -78,9 +77,8 @@ export function LatinWidthField(props: { editor: Editor }) {
 }
 
 /** 지금 보는 그림이 어디서 왔는지와, 그에 맞는 동작 */
-export function SourceNotice(props: { editor: Editor }) {
-  // eslint-disable-next-line solid/reactivity -- 편집기 객체는 화면마다 한 번 만들어지고 바뀌지 않습니다.
-  const editor = props.editor
+export function SourceNotice() {
+  const editor = useEditor()
   const sources = () => derivationSources(editor.key()).map(jamoChar).join(' + ')
   return (
     <div class={styles.notice}>
@@ -153,9 +151,8 @@ export function SourceNotice(props: { editor: Editor }) {
 }
 
 /** 도구와 그리기 동작 */
-export function EditorToolbar(props: { editor: Editor }) {
-  // eslint-disable-next-line solid/reactivity -- 편집기 객체는 화면마다 한 번 만들어지고 바뀌지 않습니다.
-  const editor = props.editor
+export function EditorToolbar() {
+  const editor = useEditor()
   const snapId = createUniqueId()
   return (
     <div class={styles.toolbar}>
@@ -217,9 +214,8 @@ export function EditorToolbar(props: { editor: Editor }) {
 }
 
 /** 획 목록: 그림을 글로 확인하고 키보드로 고르거나 옮기고 지웁니다. */
-export function StrokeList(props: { editor: Editor }) {
-  // eslint-disable-next-line solid/reactivity -- 편집기 객체는 화면마다 한 번 만들어지고 바뀌지 않습니다.
-  const editor = props.editor
+export function StrokeList() {
+  const editor = useEditor()
   const describe = (index: number) => {
     const stroke = editor.ownStrokes()[index]!
     if (stroke.kind === 'ellipse') return '원'

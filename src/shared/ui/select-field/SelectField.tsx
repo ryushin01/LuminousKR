@@ -24,7 +24,12 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
         class={styles.control}
         value={props.value}
         aria-describedby={props.hint ? hintId : undefined}
-        onChange={(event) => props.onChange(event.currentTarget.value as T)}
+        onChange={(event) => {
+          // 고른 값과 같은 항목을 찾아 그 값을 넘깁니다(문자열을 T로 단언하지 않음).
+          const value = event.currentTarget.value
+          const option = props.options.find((item) => item.value === value)
+          if (option) props.onChange(option.value)
+        }}
       >
         <For each={props.options}>
           {(option) => <option value={option.value}>{option.label}</option>}
