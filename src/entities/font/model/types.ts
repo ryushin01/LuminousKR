@@ -1,13 +1,6 @@
-/**
- * 글꼴 프로젝트 데이터 모델
- *
- * 자모는 획의 "뼈대(가운데 선)"만 저장합니다. 두께는 글꼴 전체 굵기 값으로 나중에 입히므로,
- * 자모를 작은 칸에 줄여 넣어도 획 굵기가 일정하게 유지됩니다.
- * 좌표는 자모가 놓이는 틀(box) 안에서 0~1로 정규화하고, y는 아래로 커집니다.
- */
-
 export type Point = { x: number; y: number }
 
+// 획 종류 ①: 점들을 이은 선(kind: 'path'). kind 값으로 두 종류를 구별합니다(구별 유니온)
 export type PathStroke = {
   id: string
   kind: 'path'
@@ -19,6 +12,7 @@ export type PathStroke = {
   smooth: boolean
 }
 
+// 획 종류 ②: 타원(ㅇ 같은 둥근 획)
 export type EllipseStroke = {
   id: string
   kind: 'ellipse'
@@ -28,6 +22,7 @@ export type EllipseStroke = {
   ry: number
 }
 
+// 둘 중 하나
 export type Stroke = PathStroke | EllipseStroke
 
 export type Drawing = { strokes: Stroke[] }
@@ -35,7 +30,7 @@ export type Drawing = { strokes: Stroke[] }
 /** 초성(L), 중성(V), 종성(T) — 유니코드 한글 자모 용어(Leading, Vowel, Trailing) */
 export type Role = 'L' | 'V' | 'T'
 
-/** 예: L0(ㄱ 초성), V8(ㅗ), T21(ㅇ 받침) */
+// 템플릿 리터럴 타입: 'L0', 'V8', 'T21'처럼 역할 글자 뒤에 숫자가 붙은 문자열만 허용합니다
 export type JamoKey = `${Role}${number}`
 
 /**
@@ -46,6 +41,7 @@ export type LayoutId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F'
 
 export type Box = { x0: number; y0: number; x1: number; y1: number }
 
+// 한 배치에서 자모가 놓이는 틀들. ?가 붙은 것은 그 배치에 없을 수 있음(받침이 없는 배치의 T 등)
 export type LayoutBoxes = {
   L: Box
   /** 중성 전체 틀. 섞임 모음 배치에서는 Vh와 Vv를 감싸는 틀 */
@@ -57,8 +53,10 @@ export type LayoutBoxes = {
   T?: Box
 }
 
+// Record<키, 값>: 배치 여섯 가지(A~F) 모두에 틀이 있어야 합니다
 export type LayoutSet = Record<LayoutId, LayoutBoxes>
 
+// 자모 하나의 저장 내용. base는 기본 획, variants는 배치별 따로 그린 획(Partial은 일부 배치만 있어도 됨)
 export type JamoEntry = {
   /** 직접 그린 기본 획. 없으면 파생 규칙(겹자음, ㅐ, ㅘ, 받침 등)으로 만듭니다. */
   base?: Drawing
@@ -112,7 +110,9 @@ export type LatinEntry = {
   width?: number
 }
 
+// 프로젝트 파일 전체의 모양. 자동 저장과 .json 저장이 모두 이 모양입니다
 export type FontProject = {
+  // 이 파일이 LuminousKR 프로젝트임을 알리는 표식
   format: 'luminous-kr'
   /** 2판: 영문·숫자·문장부호(latin) 추가. 1판 파일은 읽을 때 2판으로 바꿉니다. */
   version: 2
