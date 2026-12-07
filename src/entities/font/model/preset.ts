@@ -1,3 +1,7 @@
+/**
+ * 기본 글꼴(루미너스 기본)의 데이터입니다. 자모 24자의 뼈대 좌표가 대부분이라 줄별 주석 대신 아래 설명만 둡니다.
+ * 나머지 자모(쌍자음, ㅐ, ㅘ, 받침 등)는 derivation.ts의 파생 규칙으로 이 24자에서 만들어집니다.
+ */
 import { DEFAULT_LAYOUTS } from './layout.ts'
 import type {
   Drawing,
@@ -9,22 +13,26 @@ import type {
   Stroke,
 } from './types.ts'
 
+// id가 없는 획 모양. id는 아래 withIds에서 붙입니다
 type Shape = Omit<PathStroke, 'id'> | Omit<EllipseStroke, 'id'>
 type Pair = [number, number]
 
 const pts = (list: Pair[]) => list.map(([x, y]) => ({ x, y }))
+// 열린 선(꺾은선) 획. 점 [x, y] 쌍을 이어 만듭니다
 const line = (...list: Pair[]): Shape => ({
   kind: 'path',
   points: pts(list),
   closed: false,
   smooth: false,
 })
+// 닫힌 선(처음과 끝을 이음). ㅁ처럼 막힌 모양
 const loop = (...list: Pair[]): Shape => ({
   kind: 'path',
   points: pts(list),
   closed: true,
   smooth: false,
 })
+// 타원 획. ㅇ에 씁니다
 const ellipse = (cx: number, cy: number, rx: number, ry: number): Shape => ({
   kind: 'ellipse',
   cx,
@@ -124,6 +132,7 @@ const BASE_SHAPES: Partial<Record<JamoKey, Shape[]>> = {
   V20: [line([0.45, 0.0], [0.45, 1.0])],
 }
 
+// 획마다 "키-번호" 모양의 id를 붙입니다. 화면에서 획을 구별해 고르기 위한 이름표입니다
 export function withIds(key: string, shapes: readonly Shape[]): Stroke[] {
   return shapes.map((shape, i) => ({ ...shape, id: `${key}-${i + 1}` }) as Stroke)
 }
@@ -133,6 +142,7 @@ function drawing(key: JamoKey, shapes: readonly Shape[]): Drawing {
 }
 
 /** 기본 자모 24자의 키 (나머지는 파생 규칙으로 만듦) */
+// BASE_SHAPES의 키들 = 직접 그려 둔 기본 자모 24자
 export const BASIC_JAMO_KEYS = Object.keys(BASE_SHAPES) as JamoKey[]
 
 export function createPresetJamo(): Partial<Record<JamoKey, JamoEntry>> {
@@ -143,6 +153,7 @@ export function createPresetJamo(): Partial<Record<JamoKey, JamoEntry>> {
   return jamo
 }
 
+// 앱을 처음 열 때(저장된 작업이 없을 때) 쓰는 프로젝트. 굵기 76, 대비 0.86 등 보기 좋은 기본값입니다
 export function createPresetProject(): FontProject {
   return {
     format: 'luminous-kr',
@@ -151,6 +162,7 @@ export function createPresetProject(): FontProject {
     jamo: createPresetJamo(),
     latin: {},
     style: { weight: 76, contrast: 0.86, cap: 'round', join: 'round', slant: 0 },
+    // 기본 배치를 깊게 복사해, 프로젝트를 고쳐도 원본 상수가 바뀌지 않게 합니다
     layouts: structuredClone(DEFAULT_LAYOUTS),
     metrics: { advance: 1000, height: 900, sideBearing: 50 },
     meta: {
@@ -165,7 +177,7 @@ export function createPresetProject(): FontProject {
   }
 }
 
-/** 빈 프로젝트: 자모를 처음부터 그릴 때 */
+// 자모가 하나도 없는 프로젝트(처음부터 그릴 때). 나머지 값은 기본과 같습니다
 export function createBlankProject(): FontProject {
   return { ...createPresetProject(), name: '새 글꼴', jamo: {} }
 }
