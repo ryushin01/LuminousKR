@@ -1,3 +1,6 @@
+/**
+ * 한글 음절 조합 표의 공개 API입니다. 다른 곳은 jamo.ts를 직접 가리키지 않고 이 파일로만 가져옵니다.
+ */
 export {
   COMPAT_CONSONANTS,
   COMPAT_JAMO_FIRST,
