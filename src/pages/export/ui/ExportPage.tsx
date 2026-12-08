@@ -1,3 +1,6 @@
+/**
+ * 내보내기 화면: 글꼴 정보 입력, 파일 형식·글자 범위·굵기 고르기, 만들기 진행, 결과 내려받기와 미리보기를 한 화면에 둡니다.
+ */
 import { For, Show, createEffect, createSignal, onCleanup } from 'solid-js'
 import {
   WEIGHT_CLASSES,
@@ -23,12 +26,14 @@ import { ConstellationProgress } from './ConstellationProgress.tsx'
 import { ExportCheck } from './ExportCheck.tsx'
 import styles from './ExportPage.module.css'
 
+// 만드는 단계의 낭독용 이름
 const PHASE_LABEL = {
   compose: '음절 조합',
   encode: 'OTF 파일 쓰기',
   compress: '웹 글꼴 압축',
 } as const
 
+// 결과 글꼴 이름이 겹치지 않게 하는 번호(같은 이름이면 브라우저가 옛 글꼴을 재사용할 수 있음)
 let resultFamilySeq = 0
 
 export function ExportPage() {
@@ -42,6 +47,7 @@ export function ExportPage() {
   /** 지금 굵기와 함께 만들 굵기 등급 (한 가족) */
   const [extraWeights, setExtraWeights] = createSignal<ReadonlySet<number>>(new Set())
   const currentWeightClass = () => weightClassOf(fontProject.style.weight)
+  // 지금 굵기와 추가로 고른 굵기를 합칩니다. Set으로 같은 등급이 두 번 들어가지 않게 합니다
   const weights = () => [...new Set([currentWeightClass(), ...extraWeights()])]
   const toggleWeight = (weightClass: number, on: boolean) => {
     const next = new Set(extraWeights())
@@ -50,14 +56,18 @@ export function ExportPage() {
     setExtraWeights(next)
   }
   const [resultFamily, setResultFamily] = createSignal<string>()
+  // 제출 뒤 첫 오류 칸으로 초점을 옮기려고 form 요소를 잡아 둡니다
   let form!: HTMLFormElement
   let resultFace: FontFace | undefined
 
   const meta = () => fontProject.meta
+  // 입력이 바뀔 때마다 검사합니다. 빈 칸 오류는 만들기를 누른 뒤에만 보입니다
   const errors = () => validateMeta(meta(), submitted())
+  // 글꼴 정보 입력은 편집 기록에 쌓이되, 같은 칸을 이어 치는 동안은 한 번의 되돌리기로 묶습니다
   const setMeta = (field: keyof typeof fontProject.meta) => (value: string) =>
     editProject((d) => void (d.meta[field] = value), { coalesce: `meta-${field}` })
 
+  // 기본 제출 동작을 막고, 오류가 있으면 첫 오류 칸으로 초점을 옮긴 뒤 만들지 않습니다
   const onSubmit = (event: SubmitEvent) => {
     event.preventDefault()
     if (exporter.state() === 'building') return
@@ -65,6 +75,7 @@ export function ExportPage() {
     const found = validateMeta(meta(), true)
     if (Object.keys(found).length > 0) {
       // 첫 오류 칸으로 초점을 옮겨 고치게 합니다.
+      // 오류 문구가 그려진 뒤에 초점을 옮기려고 한 박자 미룹니다
       queueMicrotask(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }
@@ -73,6 +84,7 @@ export function ExportPage() {
 
   // 다 만든 글꼴 파일을 그대로 등록해 이 화면에서 써 봅니다.
   // 결과가 다시 바뀌었거나 화면을 떠난 뒤 늦게 끝난 등록은 버립니다(옛 글꼴이 새 글꼴을 덮거나 남지 않게).
+  // 결과 글꼴을 등록하는 비동기 작업이 겹칠 때 최신 것만 남기는 번호
   let loadToken = 0
   createEffect(() => {
     const result = exporter.result()
@@ -80,6 +92,7 @@ export function ExportPage() {
     const token = ++loadToken
     resultFamilySeq += 1
     const name = `Luminous Export ${resultFamilySeq}`
+    // 만든 OTF를 이 화면에 등록해 실제 글자로 미리 보여 줍니다(글꼴 파일이 제대로 만들어졌는지 확인하는 용도)
     const face = new FontFace(name, result.otf.slice(0))
     face
       .load()
@@ -94,6 +107,7 @@ export function ExportPage() {
         if (token === loadToken) setResultFamily(undefined)
       })
   })
+  // 화면을 떠나면 진행 중인 만들기를 취소하고 등록한 글꼴을 지웁니다
   onCleanup(() => {
     loadToken += 1
     exporter.cancel()
@@ -106,6 +120,7 @@ export function ExportPage() {
     )
   const familyBase = () => safeFileName(meta().familyName.trim() || 'Luminous')
   const progressTotal = () => exporter.progress()?.total ?? totalGlyphs(latin())
+  // 굵기가 여럿이면 "Regular (2/3)"처럼 몇 번째 벌인지 함께 알립니다
   const progressText = () => {
     const p = exporter.progress()
     if (exporter.state() !== 'building' || !p) return ''
@@ -278,10 +293,10 @@ export function ExportPage() {
             </fieldset>
 
             <div class={styles.submit}>
-              {/* 만드는 동안 disabled로 바꾸면 버튼의 키보드 초점이 사라지므로 aria-disabled로 알리고 눌림을 무시합니다. */}
               <Button
                 type="submit"
                 variant="primary"
+                // disabled 대신 aria-disabled를 씁니다. disabled로 바꾸면 버튼에 있던 키보드 초점이 사라지기 때문입니다
                 aria-disabled={exporter.state() === 'building' ? 'true' : undefined}
               >
                 <Icon name="sparkle" size={18} />
@@ -316,6 +331,7 @@ export function ExportPage() {
               id="export-progress"
               class={styles.progress}
               max={progressTotal()}
+              // 완료되면 전체 값, 아니면 진행 값. 전체 글자 수를 넘지 않게 자릅니다
               value={
                 exporter.state() === 'done'
                   ? progressTotal()
@@ -404,6 +420,7 @@ export function ExportPage() {
                 <p class={styles.install}>
                   OTF 파일을 두 번 눌러 설치하면 다른 프로그램에서도 쓸 수 있습니다. 웹에서는
                   WOFF2(옛 브라우저까지는 WOFF) 파일을 @font-face로 연결하세요.
+                  {/* 영문을 뺀 파일이면 설치 후 그 글자들이 다른 글꼴로 보인다고 알립니다 */}
                   <Show when={!exporter.resultHasLatin()}>
                     {' '}
                     영문·숫자·문장부호는 들어 있지 않아 다른 글꼴로 보입니다.

@@ -1,3 +1,6 @@
+/**
+ * 글꼴 파일을 만들어 내려받게 준비하는 상태 기계입니다. 화면은 state·progress·result 값만 읽습니다.
+ */
 import { createSignal } from 'solid-js'
 import { unwrap } from 'solid-js/store'
 import {
@@ -73,6 +76,7 @@ type BuildOptions = {
   latin?: boolean
 }
 
+// 만들기 한 번의 상태(대기·만드는 중·완료·오류)와 진행률을 들고, 취소도 여기서 맡습니다
 export function createExporter(build = buildFontFile, zip = zipFiles) {
   const [state, setState] = createSignal<ExportState>('idle')
   const [progress, setProgress] = createSignal<BuildProgress | null>(null)
@@ -81,9 +85,11 @@ export function createExporter(build = buildFontFile, zip = zipFiles) {
   const [family, setFamily] = createSignal<FamilyResult | null>(null)
   const [error, setError] = createSignal('')
   const [resultHasLatin, setResultHasLatin] = createSignal(true)
+  // 버튼을 빨리 두 번 누르는 것을 막는 즉시 잠금. 상태 신호는 다음 화면 그리기에야 버튼을 막으므로 따로 둡니다
   let locked = false
   let controller: AbortController | null = null
 
+  // 굵기 여러 벌을 한 가족으로 만듭니다. 만드는 중 획을 고쳐도 모든 벌이 같은 원본을 쓰도록 시작할 때 복사해 둡니다
   async function buildFamily(
     weights: readonly number[],
     formats: Required<BuildOptions>,
@@ -105,6 +111,7 @@ export function createExporter(build = buildFontFile, zip = zipFiles) {
       const fileBase = familyMemberNames(project, weightClass).postScriptName
       members.push({ weightClass, fileBase, result: built })
     }
+    // ZIP에 넣을 파일 목록. slice(0)으로 복사본을 넘겨 화면에 쓰는 결과가 옮겨 가지 않게 합니다
     const entries = members.flatMap((m) => [
       // 결과 파일은 화면에서도 쓰므로 복사본을 넘깁니다.
       { name: `${m.fileBase}.otf`, data: m.result.otf.slice(0) },
@@ -118,6 +125,7 @@ export function createExporter(build = buildFontFile, zip = zipFiles) {
   }
 
   /** @param weights 함께 만들 굵기 등급. 둘 이상이면 한 가족으로 만들어 ZIP으로 묶음 */
+  // 만들기 시작. 굵기가 둘 이상이면 가족 ZIP, 하나면 글꼴 파일 하나를 만듭니다
   async function start(options: BuildOptions & { weights?: readonly number[] }): Promise<void> {
     if (locked) return
     locked = true
@@ -145,6 +153,7 @@ export function createExporter(build = buildFontFile, zip = zipFiles) {
       setResultHasLatin(formats.latin)
       setState('done')
     } catch (cause) {
+      // 사용자가 취소한 것은 오류가 아니라 대기 상태로 되돌립니다
       if (cause instanceof Error && cause.name === 'AbortError') {
         setState('idle')
         setError('')
@@ -152,6 +161,7 @@ export function createExporter(build = buildFontFile, zip = zipFiles) {
         setState('error')
         setError(buildErrorText(cause))
       }
+      // 성공·실패·취소 어느 쪽이든 잠금을 풀고 진행 표시를 지웁니다
     } finally {
       setMember(null)
       locked = false

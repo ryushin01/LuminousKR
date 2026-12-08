@@ -1,3 +1,6 @@
+/**
+ * 내보내기 화면의 점검 결과를 보여 줍니다. 빈 자모가 있으면 작업실의 그 자모로 바로 가는 링크를 줍니다.
+ */
 import { A } from '@solidjs/router'
 import { For, Show, createMemo } from 'solid-js'
 import { LAYOUT_INFO, fontProject, homeLayout, jamoLabel } from '@/entities/font'
@@ -6,12 +9,13 @@ import { type EmptyJamo, precheckProject } from '../model/precheck.ts'
 import styles from './ExportPage.module.css'
 
 /** 작업실에서 그 자모·배치를 여는 주소 */
+// 작업실 주소를 만듭니다. 기본 배치면 layout 값을 빼 주소를 짧게 합니다
 export function studioHref(item: Pick<EmptyJamo, 'key' | 'layout'>): string {
   const layout = item.layout === homeLayout(item.key) ? '' : `&layout=${item.layout}`
   return `/studio?jamo=${item.key}${layout}`
 }
 
-/** 비어 있는 배치가 기본 배치가 아니면 어느 배치인지 */
+// 빈 배치가 기본 배치가 아니면 어느 배치인지 예시 글자로 알려 줍니다
 function layoutNote(item: EmptyJamo): string {
   if (item.layouts.includes(homeLayout(item.key))) return ''
   return ` ('${item.layouts.map((id) => LAYOUT_INFO[id].sample).join('·')}' 배치)`
@@ -36,6 +40,7 @@ export function ExportCheck() {
         <For each={check().empty}>
           {(item) => (
             <li>
+              {/* 링크를 누르면 그 자모를 작업실에서 바로 엽니다 */}
               <A class={styles.issue} href={studioHref(item)}>
                 <strong>{jamoLabel(item.key)}</strong>
                 {layoutNote(item)} 그리기
