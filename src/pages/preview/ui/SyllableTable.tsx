@@ -19,11 +19,13 @@ const TAIL_INDEXES = Array.from({ length: TAIL_COUNT }, (_, i) => i)
 export function SyllableTable() {
   const captionId = createUniqueId()
   const [lead, setLead] = createSignal(0)
+  // 초성 하나를 고르면 588자(중성 21 × 종성 28)를 표의 칸 순서대로 놓은 목록을 만듭니다
   const items = createMemo<RenderItem[]>(() =>
     VOWEL_INDEXES.flatMap((v) =>
       TAIL_INDEXES.map((t) => ({ type: 'char' as const, char: composeSyllable(lead(), v, t) })),
     ),
   )
+  // 글자 목록이 바뀔 때마다 워커가 윤곽을 다시 만들어 줍니다
   const glyphs = createRenderedGlyphs(items)
 
   return (

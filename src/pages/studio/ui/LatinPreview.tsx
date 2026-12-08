@@ -34,6 +34,7 @@ const HEIGHT = LATIN_ASCENT - LATIN_DESCENT + 80
 /** 고르는 영문 글자를 앞뒤 글자 사이에 넣어, 글자 너비와 글자 사이를 봅니다. */
 export function LatinPreview() {
   const editor = useEditor()
+  // 고른 글자가 없으면 H로 봅니다
   const words = () => contextWords(editor.latin() ?? 'H')
   const items = createMemo<RenderItem[]>(() =>
     [...words().join('')].map((char) => ({ type: 'char', char })),

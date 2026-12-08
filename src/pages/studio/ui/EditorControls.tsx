@@ -25,6 +25,7 @@ const TOOL_ICON = { line: 'line', curve: 'curve', ellipse: 'ellipse', select: 'p
 /** 배치(벌) 고르기: 같은 자모라도 놓이는 모양마다 따로 그릴 수 있습니다. */
 export function LayoutPicker() {
   const editor = useEditor()
+  // 이 배치에 따로 그린 획이 있는지 봅니다. 기본 배치는 기본 획을 봅니다
   const hasVariant = (id: LayoutId) =>
     id === homeLayout(editor.key())
       ? Boolean(fontProject.jamo[editor.key()]?.base)
@@ -79,6 +80,7 @@ export function LatinWidthField() {
 /** 지금 보는 그림이 어디서 왔는지와, 그에 맞는 동작 */
 export function SourceNotice() {
   const editor = useEditor()
+  // 자동으로 만들어지는 자모가 어떤 자모들로 이뤄지는지 안내 문구에 씁니다
   const sources = () => derivationSources(editor.key()).map(jamoChar).join(' + ')
   return (
     <div class={styles.notice}>
@@ -216,6 +218,7 @@ export function EditorToolbar() {
 /** 획 목록: 그림을 글로 확인하고 키보드로 고르거나 옮기고 지웁니다. */
 export function StrokeList() {
   const editor = useEditor()
+  // 목록에 보일 획 설명: 원, 곡선·직선, 닫힌 여부, 점 개수
   const describe = (index: number) => {
     const stroke = editor.ownStrokes()[index]!
     if (stroke.kind === 'ellipse') return '원'
@@ -230,6 +233,7 @@ export function StrokeList() {
       <ol class={styles.strokes}>
         <For each={editor.ownStrokes()}>
           {(stroke, index) => {
+            // 고른 획은 목록에서 강조되고, 아래 화살표 버튼으로 옮길 대상이 됩니다
             const selected = () => editor.selectedId() === stroke.id
             return (
               <li class={styles.stroke} classList={{ [styles.strokeSelected!]: selected() }}>

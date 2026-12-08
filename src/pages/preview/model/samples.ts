@@ -1,3 +1,6 @@
+/**
+ * 미리보기 화면의 견본 글 데이터입니다. 단추 이름(label)과 본문(text), 출처가 있으면 source를 적습니다.
+ */
 export type SampleId = 'squirrel' | 'kiss' | 'stars' | 'stroke'
 
 /** 견본 글 (저작권이 끝났거나 짧은 시험 문장, 직접 쓴 글) */

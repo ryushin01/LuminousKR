@@ -1,3 +1,6 @@
+/**
+ * 안내 화면입니다. 조합 원리 설명, 자동으로 만들어지는 자모 규칙, 키보드 조작표, 쓰인 기술 목록을 한 화면에 둡니다.
+ */
 import { For, createMemo } from 'solid-js'
 import {
   GlyphView,
@@ -12,6 +15,7 @@ import { PageHeader } from '@/shared/ui/page-header'
 import { Panel } from '@/shared/ui/panel'
 import styles from './GuidePage.module.css'
 
+// 자동 만들기 규칙 표의 데이터. 화면 표의 행 하나가 항목 하나입니다
 const DERIVATIONS = [
   { group: '쌍자음', members: 'ㄲ ㄸ ㅃ ㅆ ㅉ', rule: '같은 자음 둘을 나란히 (ㄲ = ㄱ + ㄱ)' },
   { group: 'ㅐ 계열', members: 'ㅐ ㅒ ㅔ ㅖ', rule: '세로 모음 + ㅣ (ㅐ = ㅏ + ㅣ)' },
@@ -32,6 +36,7 @@ const DERIVATIONS = [
   },
 ]
 
+// 키보드 조작표의 데이터: 키 이름과 그때 하는 일
 const KEYS = [
   { keys: '화살표', action: '점 놓을 위치를 격자 한 칸씩 옮김 (Shift와 함께 네 칸)' },
   { keys: '스페이스', action: '직선·곡선: 점 찍기 / 원: 모서리 정하기 / 고르기: 가까운 획 고르기' },
@@ -55,6 +60,7 @@ const SOURCES_URL = 'https://github.com/ryushin01/LuminousKR#출처'
 
 export function GuidePage() {
   usePageTitle('안내')
+  // 여섯 배치의 견본 글자를 글꼴로 그려 배치 설명 옆에 보여 줍니다
   const items = createMemo<RenderItem[]>(() =>
     LAYOUT_IDS.map((id) => ({ type: 'char', char: LAYOUT_INFO[id].sample })),
   )
