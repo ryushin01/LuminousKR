@@ -10,6 +10,7 @@ const client = new RpcClient<RecognizeMethods>(
       type: 'module',
       name: 'luminous-recognize',
     }),
+  // 워커를 받지 못하면 새로 고침 안내가 뜨도록 오류를 앱 쪽으로 넘깁니다
   { onWorkerError: reportIfAssetLoadError },
 )
 

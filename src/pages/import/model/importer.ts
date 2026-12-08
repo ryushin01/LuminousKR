@@ -1,3 +1,6 @@
+/**
+ * 사진·PDF 가져오기의 상태 모음입니다. 올린 파일을 읽고 인식 워커에 맡긴 뒤, 고른 자모를 작업 중인 글꼴에 적용합니다.
+ */
 import { createSignal, onCleanup } from 'solid-js'
 import { createStore, produce } from 'solid-js/store'
 import {
@@ -41,6 +44,7 @@ export type Candidate = {
   selected: boolean
 }
 
+// 테스트에서 가짜 함수를 끼울 수 있게, 바깥 작업 셋을 주입받습니다
 type Deps = {
   readPageSources: typeof readPageSources
   recognizeTemplatePage: typeof recognizeTemplatePage
@@ -78,6 +82,7 @@ export function createImporter(deps: Deps = DEFAULT_DEPS) {
   const [divisions, setDivisions] = createSignal<number | null>(24)
   const [smooth, setSmooth] = createSignal(false)
   const [announcement, setAnnouncement] = createSignal('')
+  // 만든 미리보기 주소. 화면을 떠날 때 한꺼번에 해제합니다
   const urls: string[] = []
   let seq = 0
   let uploads = 0
@@ -95,6 +100,7 @@ export function createImporter(deps: Deps = DEFAULT_DEPS) {
     return url
   }
 
+  // 목록에 '작업 중' 줄을 더하고 그 줄의 번호를 돌려줍니다
   const startSource = (label: string, message: string) => {
     seq += 1
     const id = seq
@@ -102,6 +108,7 @@ export function createImporter(deps: Deps = DEFAULT_DEPS) {
     return id
   }
 
+  // 번호로 줄을 찾아 상태와 문구를 바꿉니다
   const setSource = (id: number, state: SourceState, message: string) =>
     setSources((s) => s.id === id, { state, message })
 
@@ -213,6 +220,7 @@ export function createImporter(deps: Deps = DEFAULT_DEPS) {
   async function addSingleFile(file: File, key: JamoKey): Promise<void> {
     const order = ++uploads
     const id = startSource(file.name, '인식 중…')
+    // 실패 문구는 파일 줄과 안내 영역에 함께 보입니다
     const fail = (message: string) => {
       if (disposed) return
       setSource(id, 'error', message)
@@ -221,6 +229,7 @@ export function createImporter(deps: Deps = DEFAULT_DEPS) {
     let page: PageSource | undefined
     try {
       const { pages, skippedPages } = await deps.readPageSources(file)
+      // PDF는 첫 쪽만 쓰므로 나머지 쪽 그림은 바로 닫습니다
       const rest = pages.slice(1)
       page = pages[0]
       closePages(rest)
@@ -251,6 +260,7 @@ export function createImporter(deps: Deps = DEFAULT_DEPS) {
         source: file.name,
         order,
       })
+      // 여러 쪽이었다면 첫 쪽만 썼다고 알립니다
       const firstOnly = rest.length + skippedPages > 0 ? ' PDF는 첫 쪽만 썼습니다.' : ''
       const message = `${file.name}: ${jamoLabel(key)}의 획 ${result.strokes.length}개를 찾았습니다.${firstOnly}`
       setSource(id, 'done', message)
@@ -277,6 +287,7 @@ export function createImporter(deps: Deps = DEFAULT_DEPS) {
   function selectAll(selected: boolean) {
     setCandidates(
       produce((list) => {
+        // 자모마다 가장 나중에 올린 후보를 기억해 그것만 고릅니다
         const latest = new Map<JamoKey, Candidate>()
         for (const c of list) {
           const best = latest.get(c.key)
@@ -294,20 +305,25 @@ export function createImporter(deps: Deps = DEFAULT_DEPS) {
   function apply(usePenWidth: boolean): JamoKey[] {
     const list = chosen()
     if (list.length === 0) return []
+    // 획 번호가 겹치지 않도록 적용 시각을 붙입니다
     const stamp = Date.now().toString(36)
     editProject((draft) => {
       for (const candidate of list) {
         const frame = frameBox(draft.layouts, candidate.key, homeLayout(candidate.key))
+        // 항목이 없으면 빈 항목을 만든 뒤 기본 획(base)을 새로 씁니다
         const entry = (draft.jamo[candidate.key] ??= {})
         entry.base = {
           strokes: candidate.strokes.map((stroke, i) =>
+            // 음절 좌표 획을 이 자모 틀에 맞춘 작업실 획으로 바꿉니다
             strokeFromSyllable(stroke, frame, `${candidate.key}-${stamp}${i}`),
           ),
         }
       }
       if (usePenWidth) {
+        // 고른 자모들의 펜 굵기 평균을 글꼴 굵기로 씁니다
         const pen = list.reduce((sum, c) => sum + c.penWidth, 0) / list.length
         const body = bodyFrame(draft.metrics, draft.style)
+        // 굵기는 30~180 사이로 가둡니다. 펜 굵기에 본문 가로 길이를 곱한 값입니다
         draft.style.weight = Math.min(180, Math.max(30, Math.round(pen * (body.x1 - body.x0))))
       }
     })
