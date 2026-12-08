@@ -2,7 +2,9 @@
  * opentype.js 2.0은 타입 정의를 함께 내지 않고, @types/opentype.js는 1.x 기준입니다.
  * 이 프로젝트에서 쓰는 API만 2.0 소스(dist/opentype.mjs)에 맞춰 적습니다.
  */
+// .d.ts: 코드가 아니라 "이런 모양의 모듈이 있다"는 약속만 적습니다. 실제 동작은 opentype.js가 합니다
 declare module 'opentype.js/dist/opentype.mjs' {
+  // 윤곽 그리기 명령 한 개: M 이동, L 직선, C 3차 곡선, Q 2차 곡선, Z 닫기. type 값으로 모양이 갈립니다(구별 유니온)
   export type PathCommand =
     | { type: 'M' | 'L'; x: number; y: number }
     | { type: 'C'; x1: number; y1: number; x2: number; y2: number; x: number; y: number }

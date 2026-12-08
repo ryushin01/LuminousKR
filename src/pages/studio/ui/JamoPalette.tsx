@@ -65,6 +65,7 @@ export function JamoPalette() {
   const editor = useEditor()
   const name = createUniqueId()
   const initialLatin = editor.latin()
+  // 처음에는 지금 고르고 있는 자모나 글자가 속한 탭을 엽니다
   const [role, setRole] = createSignal<PaletteTab>(
     initialLatin === null
       ? parseJamoKey(editor.key()).role
@@ -72,6 +73,7 @@ export function JamoPalette() {
         ? 'letters'
         : 'symbols',
   )
+  // 영문·기호 탭을 보고 있을 때만 영문 칸 그림을 그립니다
   const latinTab = () => role() === 'letters' || role() === 'symbols'
 
   const items = createMemo<RenderItem[]>(() =>
@@ -86,6 +88,7 @@ export function JamoPalette() {
   const latinViewBox = (advance: number) =>
     `${(advance - LATIN_SIZE) / 2} ${LATIN_TOP} ${LATIN_SIZE} ${LATIN_SIZE}`
 
+  // 자모 틀을 칸 가운데에 맞춰 크게 보여 주는 썸네일 자리입니다(여백은 획 굵기의 0.9배)
   const viewBoxOf = (key: JamoKey) => {
     const frame = bodyFrame(fontProject.metrics, fontProject.style)
     const rect = boxToSvg(frame, frameBox(fontProject.layouts, key, homeLayout(key)))
@@ -131,6 +134,7 @@ export function JamoPalette() {
       <div class={styles.grid}>
         <For each={LATIN_TABS[tab]}>
           {(char) => {
+            // 영문 그림은 글자 목록 순서로 찾습니다. 목록이 아직 없으면 비워 둡니다
             const thumb = () => {
               const list = latinThumbs()
               return list && list.length === LATIN_CHARS.length

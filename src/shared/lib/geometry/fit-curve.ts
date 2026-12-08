@@ -18,27 +18,33 @@ export type FitOptions = {
   lineLength: number
 }
 
+// 기본 허용 오차 0.6 단위, 28° 넘게 꺾이면 모서리, 12 단위 이상이면 곧은 변
 export const DEFAULT_FIT: FitOptions = {
   tolerance: 0.6,
   cornerAngle: (28 * Math.PI) / 180,
   lineLength: 12,
 }
 
+// 곡선 맞춤을 다듬는 최대 횟수와 쪼개기 깊이. 끝없이 돌지 않게 막는 상한입니다
 const MAX_ITERATIONS = 16
 const MAX_DEPTH = 14
 
+// 닫힌 다각형(점 목록)을 직선·곡선 조각의 윤곽선으로 바꿉니다. 점이 3개 미만이면 도형이 아니라 null
 export function fitClosedPolygon(
   input: readonly Point[],
   options: FitOptions = DEFAULT_FIT,
 ): Contour | null {
+  // 너무 가까운 점과 바늘처럼 튀어나온 점을 먼저 정리합니다
   const points = dedupe(input)
   const n = points.length
   if (n < 3) return null
 
+  // i번째 변이 "곧은 변"인지 (i번 점에서 다음 점까지의 길이)
   const edgeLong: boolean[] = []
   for (let i = 0; i < n; i++) {
     edgeLong.push(distance(points[i]!, points[(i + 1) % n]!) >= options.lineLength)
   }
+  // i번째 점이 모서리인지: 꺾인 각이 크거나, 앞뒤 변이 둘 다 긴 직선이면 모서리로 둡니다
   const corner: boolean[] = []
   for (let i = 0; i < n; i++) {
     const prev = points[(i - 1 + n) % n]!
@@ -49,7 +55,7 @@ export function fitClosedPolygon(
     corner.push(angle >= options.cornerAngle || bothLong)
   }
 
-  // 시작점: 모서리이거나 직선·곡선이 바뀌는 점
+  // 시작점은 모서리나 직선↔곡선이 바뀌는 곳이어야 조각이 중간에서 잘리지 않습니다
   let start = -1
   for (let i = 0; i < n; i++) {
     if (corner[i] || edgeLong[i] !== edgeLong[(i - 1 + n) % n]) {
@@ -60,10 +66,12 @@ export function fitClosedPolygon(
 
   const tolerance2 = options.tolerance * options.tolerance
 
+  // 모서리가 하나도 없는 경우(타원 같은 매끈한 고리)
   if (start === -1) {
     // 모서리 없는 매끈한 고리(타원 등): 한 점에서 끊어 앞뒤 접선을 같게 맞춤
     if (edgeLong[0]) return polygonContour(points)
     const loop = [...points, points[0]!]
+    // 한 점에서 끊되 앞뒤 접선 방향을 같게 해, 끊은 자리가 매끄럽게 이어지게 합니다
     const tangent = normalize(sub(points[1]!, points[n - 1]!))
     const cubics: Cubic[] = []
     fitCubic(loop, 0, loop.length - 1, tangent, scale(tangent, -1), tolerance2, cubics, 0)
@@ -72,6 +80,7 @@ export function fitClosedPolygon(
 
   const segments: Segment[] = []
   let k = 0
+  // 시작점부터 한 바퀴 돌며 직선 조각과 곡선 조각을 만듭니다
   while (k < n) {
     const i = (start + k) % n
     if (edgeLong[i]) {
@@ -81,6 +90,7 @@ export function fitClosedPolygon(
       continue
     }
     // 짧은 변이 이어지는 구간을 모읍니다 (모서리나 긴 변을 만나면 끝)
+    // 짧은 변이 이어지는 구간(곡선으로 맞출 점들)
     const run: Point[] = [points[i]!]
     let m = k
     while (m < n) {
@@ -91,6 +101,7 @@ export function fitClosedPolygon(
       const vertex = (start + m) % n
       if (m < n && corner[vertex]) break
     }
+    // 점이 둘뿐이면 그냥 직선
     if (run.length === 2) {
       const end = run[1]!
       segments.push({ type: 'L', x: end.x, y: end.y })
@@ -98,6 +109,7 @@ export function fitClosedPolygon(
       const first = (start + k) % n
       const last = (start + m) % n
       const prevEdge = (first - 1 + n) % n
+      // 구간 양 끝의 접선 방향. 이웃한 긴 변이 있으면 그 방향에 맞춰 직선과 곡선이 매끈하게 이어집니다
       const tHat1 =
         !corner[first] && edgeLong[prevEdge]
           ? normalize(sub(points[first]!, points[prevEdge]!))
@@ -115,12 +127,14 @@ export function fitClosedPolygon(
   return { start: points[start]!, segments }
 }
 
+// 곡선 없이 점을 그대로 잇는 직선 윤곽(마지막 선은 시작점으로 돌아옴)
 function polygonContour(points: readonly Point[]): Contour {
   const segments: Segment[] = points.slice(1).map((p) => ({ type: 'L' as const, x: p.x, y: p.y }))
   segments.push({ type: 'L', x: points[0]!.x, y: points[0]!.y })
   return { start: points[0]!, segments }
 }
 
+// 3차 베지어(점 4개)를 윤곽선 조각 형식으로 바꿉니다
 function cubicSegment([, c1, c2, end]: Cubic): Segment {
   return { type: 'C', x1: c1.x, y1: c1.y, x2: c2.x, y2: c2.y, x: end.x, y: end.y }
 }
@@ -134,6 +148,7 @@ const MIN_EDGE = 1
 const SPIKE_ANGLE = (150 * Math.PI) / 180
 const SPIKE_LENGTH = 8
 
+// 잔떨림 점 정리: ①너무 가까운 점 하나로 합치기 ②바늘 점 지우기
 function dedupe(points: readonly Point[]): Point[] {
   const out: Point[] = []
   for (const p of points) {
@@ -141,6 +156,7 @@ function dedupe(points: readonly Point[]): Point[] {
     if (!last || distance(last, p) >= MIN_EDGE) out.push(p)
   }
   while (out.length > 2 && distance(out[0]!, out[out.length - 1]!) < MIN_EDGE) out.pop()
+  // 바늘 점은 지우면 이웃이 새로 바늘이 될 수 있어 더 지울 게 없을 때까지 되풀이합니다
   let removed = true
   while (removed && out.length > 3) {
     removed = false
@@ -149,7 +165,9 @@ function dedupe(points: readonly Point[]): Point[] {
       const prev = out[(i - 1 + n) % n]!
       const curr = out[i]!
       const next = out[(i + 1) % n]!
+      // 이웃과의 거리 중 짧은 쪽이 기준보다 짧고
       const short = Math.min(distance(prev, curr), distance(curr, next)) < SPIKE_LENGTH
+      // 거의 되돌아가는 각이면 바늘이라 지웁니다
       if (short && turnAngle(sub(curr, prev), sub(next, curr)) > SPIKE_ANGLE) {
         out.splice(i, 1)
         removed = true
@@ -160,8 +178,8 @@ function dedupe(points: readonly Point[]): Point[] {
   return out
 }
 
-/* ── Schneider 곡선 맞춤 ── */
-
+// Schneider 알고리즘 본체: 점 구간 [first, last]에 3차 베지어 하나를 맞추고, 오차가 크면 가장 어긋난 점에서 둘로 나눠 되풀이합니다.
+// 오차는 거리의 제곱(error2)으로 비교해 제곱근 계산을 아낍니다
 function fitCubic(
   d: readonly Point[],
   first: number,
@@ -174,6 +192,7 @@ function fitCubic(
 ): void {
   const p0 = d[first]!
   const p3 = d[last]!
+  // 점이 둘뿐이거나 너무 깊이 들어갔으면 더 맞추지 않고 마무리
   if (last - first === 1 || depth > MAX_DEPTH) {
     if (depth > MAX_DEPTH) {
       for (let i = first + 1; i <= last; i++) out.push(lineCubic(d[i - 1]!, d[i]!))
@@ -184,13 +203,17 @@ function fitCubic(
     return
   }
 
+  // 각 점이 곡선의 어디(0~1)에 놓일지 처음 추정: 현의 길이 비율
   let u = chordLengthParameterize(d, first, last)
+  // 그 추정으로 최소제곱 곡선을 구합니다
   let bezier = generateBezier(d, first, last, u, tHat1, tHat2)
   let { maxError, splitPoint } = computeMaxError(d, first, last, bezier, u)
+  // 오차가 허용 안이면 완성
   if (maxError < error2) {
     out.push(bezier)
     return
   }
+  // 허용의 4배(거리) 안이면 쪼개기 전에 위치 추정을 뉴턴 방법으로 고쳐 다시 맞춰 봅니다
   if (maxError < error2 * 16) {
     for (let i = 0; i < MAX_ITERATIONS; i++) {
       const uPrime = reparameterize(d, first, last, u, bezier)
@@ -203,12 +226,15 @@ function fitCubic(
       u = uPrime
     }
   }
+  // 가장 어긋난 점에서 둘로 나눕니다(양 끝 점은 피함)
   const center = Math.min(last - 1, Math.max(first + 1, splitPoint))
+  // 나눈 자리의 접선 방향. 왼쪽 조각 끝과 오른쪽 조각 시작이 같은 방향이라 매끄럽게 이어집니다
   const tHatCenter = normalize(sub(d[center - 1]!, d[center + 1]!))
   fitCubic(d, first, center, tHat1, tHatCenter, error2, out, depth + 1)
   fitCubic(d, center, last, scale(tHatCenter, -1), tHat2, error2, out, depth + 1)
 }
 
+// 직선을 3차 곡선 모양(점 4개)으로 표현합니다(조절점을 1/3, 2/3 지점에 둠)
 function lineCubic(a: Point, b: Point): Cubic {
   return [
     a,
@@ -218,6 +244,7 @@ function lineCubic(a: Point, b: Point): Cubic {
   ]
 }
 
+// 점 사이 거리를 누적해 0~1로 맞춘 값. 전체 길이가 0이면 균등하게 나눕니다
 function chordLengthParameterize(d: readonly Point[], first: number, last: number): number[] {
   const u = [0]
   for (let i = first + 1; i <= last; i++) u.push(u[u.length - 1]! + distance(d[i]!, d[i - 1]!))
@@ -225,11 +252,13 @@ function chordLengthParameterize(d: readonly Point[], first: number, last: numbe
   return total > 0 ? u.map((v) => v / total) : u.map((_, i) => i / (u.length - 1))
 }
 
+// 3차 베지어의 네 가지 혼합 함수(번스타인 다항식). t가 0이면 시작점, 1이면 끝점 쪽
 const b0 = (t: number) => (1 - t) * (1 - t) * (1 - t)
 const b1 = (t: number) => 3 * t * (1 - t) * (1 - t)
 const b2 = (t: number) => 3 * t * t * (1 - t)
 const b3 = (t: number) => t * t * t
 
+// 양 끝 점과 접선 방향을 고정하고, 조절점이 접선을 따라 얼마나 뻗을지(alpha)만 최소제곱으로 구합니다
 function generateBezier(
   d: readonly Point[],
   first: number,
@@ -260,11 +289,13 @@ function generateBezier(
     x0 += dot(a0, tmp)
     x1 += dot(a1, tmp)
   }
+  // 2×2 연립방정식의 행렬식. 0이면 풀 수 없어 alpha를 0으로 둡니다
   const det = c00 * c11 - c01 * c01
   let alphaL = det === 0 ? 0 : (x0 * c11 - x1 * c01) / det
   let alphaR = det === 0 ? 0 : (c00 * x1 - c01 * x0) / det
   const segLength = distance(p0, p3)
   const epsilon = 1e-6 * segLength
+  // 해가 비정상(너무 작거나 크거나 음수)이면 흔히 쓰는 기본값(현 길이의 1/3)으로 되돌립니다
   if (alphaL < epsilon || alphaR < epsilon || alphaL > segLength * 2 || alphaR > segLength * 2) {
     alphaL = segLength / 3
     alphaR = segLength / 3
@@ -272,6 +303,7 @@ function generateBezier(
   return [p0, add(p0, scale(tHat1, alphaL)), add(p3, scale(tHat2, alphaR)), p3]
 }
 
+// 곡선 위 t 지점의 좌표
 function bezierAt(c: Cubic, t: number): Point {
   return {
     x: b0(t) * c[0].x + b1(t) * c[1].x + b2(t) * c[2].x + b3(t) * c[3].x,
@@ -279,6 +311,7 @@ function bezierAt(c: Cubic, t: number): Point {
   }
 }
 
+// 각 점이 곡선의 어느 t에 가장 가까운지 다시 구합니다
 function reparameterize(
   d: readonly Point[],
   first: number,
@@ -291,6 +324,7 @@ function reparameterize(
   return out
 }
 
+// 뉴턴-랩슨 한 걸음: 곡선과 점의 거리가 가장 작은 t를 찾기 위해 1차·2차 도함수를 씁니다
 function newtonRaphson(q: Cubic, p: Point, u: number): number {
   const q1: [Point, Point, Point] = [
     scale(sub(q[1], q[0]), 3),
@@ -312,6 +346,7 @@ function newtonRaphson(q: Cubic, p: Point, u: number): number {
   return Math.min(1, Math.max(0, u - numerator / denominator))
 }
 
+// 각 점과 곡선 사이 거리(제곱)의 최댓값과 그 점의 번호를 구합니다. 그 점이 쪼갤 자리입니다
 function computeMaxError(
   d: readonly Point[],
   first: number,

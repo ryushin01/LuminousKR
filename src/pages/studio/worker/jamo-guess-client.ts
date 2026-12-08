@@ -14,6 +14,7 @@ const client = new RpcClient<JamoGuessMethods>(
 )
 
 /** 편집기 저장소의 프록시를 워커로 보낼 수 있는 보통 객체로 옮깁니다. */
+// Solid Store의 Proxy는 워커로 보낼 수 없어 값을 복사한 보통 객체로 바꿉니다
 function plain(stroke: Stroke): Stroke {
   return stroke.kind === 'ellipse'
     ? { ...stroke }

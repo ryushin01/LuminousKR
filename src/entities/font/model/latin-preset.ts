@@ -10,9 +10,10 @@ import type { EllipseStroke, PathStroke, Point, Stroke } from './types.ts'
 
 type Shape = Omit<PathStroke, 'id'> | Omit<EllipseStroke, 'id'>
 type Pair = readonly [number, number]
+// 선 이음에 쓰는 한 덩어리: 점 하나 또는 점 여러 개(호)
 type Part = Pair | readonly Pair[]
 
-/** 어센더 */
+// 안내선 높이(위 0 → 아래 1). 약자: T 어센더, C 대문자 높이, X x높이, B 기준선, D 디센더
 const T = 0
 /** 대문자 높이 */
 const C = 1 / 12
@@ -27,6 +28,7 @@ const D = 1
  * 뼈대 틀 안의 안내선 (y, 위 0 → 아래 1). 격자 24칸에서 0·2·8·20·24번째 줄입니다.
  * 기본 굵기에서 획 바깥이 어센더 790, 대문자 높이 약 717, x높이 500, 기준선 0, 디센더 −145(글꼴 단위)에 놓입니다.
  */
+// 작업실이 판 위에 그려 줄 안내선
 export const LATIN_GUIDES = {
   ascender: T,
   capHeight: C,
@@ -36,6 +38,7 @@ export const LATIN_GUIDES = {
 } as const
 
 /** 대문자 가운데 */
+// 글자 가운데 높이들과 둥근 획의 넘침(O), 곧은 옆면 여백(S), 점 반지름(DOT), 곡선을 나누는 각도(ARC_STEP)
 const MC = (C + B) / 2
 /** 소문자 가운데 (수학 기호·붙임표의 가운데) */
 const MX = (X + B) / 2
@@ -48,11 +51,15 @@ const DOT = 0.012
 /** 곡선을 꺾은선으로 나눌 때 한 마디의 최대 각도 */
 const ARC_STEP = 6
 
+// 소수 넷째 자리로 반올림해 좌표를 깔끔하게 합니다
 const round = (v: number) => Math.round(v * 10000) / 10000
+// 타입 가드: 점 하나인지(첫 요소가 숫자) 점 목록인지 구별합니다
 const isPair = (part: Part): part is Pair => typeof part[0] === 'number'
 
 /** 타원호 위의 점들. 각도는 도 단위로 0°가 오른쪽, 90°가 위(y는 아래로 커짐)이고 from → to 차례입니다. */
+// 타원의 일부(호)를 6도마다 점으로 찍어 꺾은선으로 만듭니다. 곡선을 직선 조각으로 나눠야 획 끝 모양이 매끈해집니다
 function arc(cx: number, cy: number, rx: number, ry: number, from: number, to: number): Pair[] {
+  // 각도 범위를 6도 단위로 나눈 칸 수(최소 1)
   const steps = Math.max(1, Math.ceil(Math.abs(to - from) / ARC_STEP))
   return Array.from({ length: steps + 1 }, (_, i) => {
     const angle = ((from + ((to - from) * i) / steps) * Math.PI) / 180
@@ -60,7 +67,7 @@ function arc(cx: number, cy: number, rx: number, ry: number, from: number, to: n
   })
 }
 
-/** 점과 점 목록(호)을 차례로 이어 꺾은선 획 하나로. 거의 같은 자리의 이웃한 점은 하나로 합칩니다. */
+// 점과 호를 차례로 이어 한 획으로. 거의 같은 자리의 이웃 점은 하나로 합칩니다
 function polyline(closed: boolean, parts: readonly Part[]): Shape {
   const points: Point[] = []
   for (const part of parts) {
@@ -73,6 +80,7 @@ function polyline(closed: boolean, parts: readonly Part[]): Shape {
   return { kind: 'path', points, closed, smooth: false }
 }
 
+// 열린 선, loop: 닫힌 선, curve: 매끄러운 곡선, ring: 타원, dot: 작은 점
 const path = (...parts: Part[]) => polyline(false, parts)
 const loop = (...parts: Part[]) => polyline(true, parts)
 const curve = (...list: Pair[]): Shape => ({
@@ -91,12 +99,14 @@ const ring = (cx: number, cy: number, rx: number, ry: number): Shape => ({
 const dot = (x: number, y: number) => ring(x, y, DOT, DOT)
 
 /** S와 $가 함께 쓰는 S자 */
+// 대문자 S의 몸통(위 호 + 아래 호). S와 $가 함께 씁니다
 const S_SPINE = path(
   arc(0.27, C - O + 0.18, 0.22, 0.18, 35, 270),
   arc(0.27, C - O + 0.36 + 0.205, 0.245, 0.205, 90, -145),
 )
 /** 쉼표의 꼬리 (쉼표·쌍반점) */
 const COMMA_TAIL = path([0.072, 0.83], [0.02, 0.95])
+// 중괄호 { 의 곡선 위 점들. } 는 이 점들의 x를 뒤집어 만듭니다
 const BRACE: Pair[] = [
   [0.24, 0.02],
   [0.15, 0.05],
@@ -111,7 +121,7 @@ const BRACE: Pair[] = [
   [0.24, 0.94],
 ]
 
-/** 글자 → [뼈대 너비, 획들] */
+// 글자 → [뼈대 너비, 획 목록]. 94자 데이터라 글자별 줄 주석은 달지 않았습니다
 const GLYPHS: Readonly<Record<string, readonly [number, readonly Shape[]]>> = {
   // 대문자
   A: [0.64, [path([0, B], [0.32, C], [0.64, B]), path([0.0996, 0.6], [0.5404, 0.6])]],
@@ -328,15 +338,18 @@ const GLYPHS: Readonly<Record<string, readonly [number, readonly Shape[]]>> = {
 
 export type PresetLatin = { readonly strokes: readonly Stroke[]; readonly width: number }
 
+// 만들어 둔 결과 캐시(같은 글자를 다시 만들지 않음)
 const built = new Map<string, PresetLatin>()
 
 /** 기본 뼈대 (없는 글자면 undefined). 같은 글자는 같은 객체를 돌려주므로 고치지 말고 복사해 쓰세요. */
+// 기본 뼈대를 돌려줍니다. 결과는 Object.freeze로 얼려 실수로 고치지 못하게 합니다
 export function presetLatin(char: string): PresetLatin | undefined {
   const known = built.get(char)
   if (known) return known
   const glyph = GLYPHS[char]
   if (!glyph) return undefined
   // 여러 글자가 함께 쓰는 획(S와 $)도 따로 복사하고, 실수로 고치지 못하게 얼립니다.
+  // 여러 글자가 함께 쓰는 획을 따로 복사해 서로 영향이 없게 합니다
   const strokes = structuredClone(withIds(char, glyph[1]))
   for (const stroke of strokes) {
     if (stroke.kind === 'path') stroke.points.forEach((p) => Object.freeze(p))

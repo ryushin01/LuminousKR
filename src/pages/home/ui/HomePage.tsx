@@ -13,6 +13,7 @@ import { Icon } from '@/shared/ui/icon'
 import { RangeField } from '@/shared/ui/range-field'
 import styles from './HomePage.module.css'
 
+// 첫 화면에서 글꼴로 그려 보여 줄 견본 글자
 const HERO_TEXT = '빛나는한글'
 
 const STEPS = [
@@ -35,14 +36,17 @@ const STEPS = [
 
 export function HomePage() {
   usePageTitle('한글 모듈 글꼴 조합기')
+  // 굵기 맛보기 값. 화면에서만 쓰고 작업 중인 글꼴에는 저장하지 않습니다
   const [weight, setWeight] = createSignal(76)
   const heroItems = createMemo<RenderItem[]>(() =>
     [...HERO_TEXT].map((char) => ({ type: 'char', char })),
   )
+  // 굵기 값을 기준으로 견본 글자만 다시 그립니다
   const heroGlyphs = createRenderedGlyphs(
     heroItems,
     sourceWithStyle(() => ({ weight: weight() })),
   )
+  // 여섯 배치 각각의 견본 글자(가·고·과·각·곡·곽)를 목록으로 만듭니다
   const layoutItems = createMemo<RenderItem[]>(() =>
     LAYOUT_IDS.map((id) => ({ type: 'char', char: LAYOUT_INFO[id].sample })),
   )

@@ -1,3 +1,7 @@
+/**
+ * 프로젝트(자모 그림·스타일)로 글자 하나의 윤곽을 만드는 조합기입니다. 11,172자를 모두 새로 그리지 않고
+ * "자모×배치" 조각을 한 번씩만 계산해 두었다가 음절마다 모아 붙이는 것이 속도의 비결입니다.
+ */
 import type { Paths64 } from 'clipper2-ts'
 import { rectsOverlap, type Contour, type Rect } from '@/shared/lib/geometry'
 import {
@@ -25,6 +29,7 @@ import {
 } from './outline.ts'
 import { resolveJamo, type PlacedStroke, type ResolveOptions } from './resolve.ts'
 
+// 조각 하나(자모를 한 배치에 놓은 결과): 다각형, 곡선 윤곽, 겹침 검사용 경계 상자들
 type Component = {
   paths: Paths64
   contours: Contour[]
@@ -32,7 +37,7 @@ type Component = {
   bounds: Rect[]
 }
 
-/** 음절 하나의 합친 윤곽과, 그때 쓴 조각들(조각이 같으면 다시 씀) */
+// 음절 하나의 합친 결과와, 그때 쓴 조각들. 조각이 하나도 안 바뀌었으면 결과를 다시 씁니다
 type MergedSyllable = { pieces: Component[]; contours: Contour[] }
 
 /** 음절 캐시가 이보다 커지면 비웁니다 (미리보기 화면에서 보는 음절은 수백 자). */
@@ -43,6 +48,7 @@ const MAX_CACHED_SYLLABLES = 4000
  * 자모×배치 윤곽은 입력(배치한 획·획 스타일·글자 틀)이 같으면 다시 계산하지 않고,
  * 음절은 조각이 모두 같으면 합친 윤곽을 다시 씁니다. 점 하나를 옮기면 그 자모가 들어간 것만 다시 만듭니다.
  */
+// 프로젝트가 조금 바뀌어도 이어 쓰는 캐시. 점 하나를 옮기면 그 자모가 든 조각만 다시 계산됩니다
 export class ComponentCache {
   readonly components = new Map<string, { input: string; component: Component }>()
   readonly syllables = new Map<number, MergedSyllable>()
@@ -59,7 +65,7 @@ export class ComponentCache {
   }
 }
 
-/** 호환 자모(낱자)를 놓을 틀 */
+// 낱자 자모(ㄱ, ㅏ)를 놓을 틀. 음절 안의 틀과 달리 글자 몸 가운데에 크게 놓습니다
 const STANDALONE: Record<'consonant' | 'cluster' | 'vertical' | 'horizontal' | 'mixed', Box> = {
   consonant: { x0: 0.16, y0: 0.12, x1: 0.84, y1: 0.88 },
   cluster: { x0: 0.04, y0: 0.26, x1: 0.96, y1: 0.74 },
@@ -73,6 +79,7 @@ const STANDALONE: Record<'consonant' | 'cluster' | 'vertical' | 'horizontal' | '
  * 자모×배치마다 윤곽을 한 번만 계산해 두고(최대 약 250개), 음절은 그 조각을 모아 만듭니다.
  * 조각이 서로 겹칠 때만 다시 합쳐 곡선을 맞춥니다.
  */
+// 한 판의 프로젝트에 묶인 조합기. 캐시는 판이 바뀌어도 이어 받습니다
 export class Composer {
   readonly project: FontProject
   readonly frame: BodyFrame
@@ -81,6 +88,7 @@ export class Composer {
   private readonly resolveOptions: ResolveOptions
   private readonly cache: ComponentCache
   /** 윤곽 모양을 정하는 획 스타일·글자 틀 (캐시 입력의 앞부분) */
+  // 스타일·글자 틀이 같은지 비교하는 열쇠 글자. 같을 때만 캐시된 윤곽을 믿습니다
   private readonly styleKey: string
   /** 이 조합기(한 판의 프로젝트)에서 이미 찾은 조각 — 같은 판에서는 획을 다시 배치하지도 않음 */
   private readonly local = new Map<string, Component>()
@@ -96,6 +104,7 @@ export class Composer {
     this.styleKey = JSON.stringify([project.style, this.frame])
   }
 
+  // 획에 굵기를 입혀(expandStrokes) 다각형 → 곡선 윤곽으로. 무거운 계산입니다
   private build(strokes: readonly PlacedStroke[], frame: BodyFrame): Component {
     const { style } = this.project
     const paths = expandStrokes(strokes, style, frame)
@@ -111,6 +120,7 @@ export class Composer {
    * 배치한 획이 같으면(같은 스타일·글자 틀에서) 전에 만든 윤곽을 다시 씁니다.
    * 획을 배치하는 것은 가볍고, 두께 입히기·합치기·곡선 맞춤이 무겁습니다.
    */
+  // 조각 캐시 조회. 열쇠(id)와 "입력(스타일 + 배치된 획)"이 모두 같으면 이전 결과를 씁니다. 획 배치는 가볍고 굵기 입히기는 무거워 이렇게 나눕니다
   private cached(
     id: string,
     make: () => readonly PlacedStroke[],
@@ -148,7 +158,9 @@ export class Composer {
     return this.component(key, layout).contours
   }
 
+  // 음절 = 초성 + 중성 (+ 종성) 조각을 모은 것. 배치(A~F)는 모음 모양과 받침 유무로 정합니다
   syllableContours(code: number): Contour[] {
+    // 음절 코드를 초성·중성·종성 번호로 분해합니다. 한글 음절이 아니면 null
     const parts = decomposeCode(code)
     if (!parts) return []
     const layout = layoutFor(parts.vowel, parts.tail)
@@ -159,16 +171,20 @@ export class Composer {
     if (parts.tail > 0) pieces.push(this.component(`T${parts.tail}`, layout))
     if (!this.cache.keepSyllables) return this.merge(pieces)
     const hit = this.cache.syllables.get(code)
+    // 조각이 하나도 안 바뀌었으면(같은 객체) 합친 결과를 재사용합니다
     if (hit && hit.pieces.length === pieces.length && hit.pieces.every((p, i) => p === pieces[i])) {
       return hit.contours
     }
     const contours = this.merge(pieces)
+    // 캐시가 너무 커지면 통째로 비워 메모리를 지킵니다
     if (this.cache.syllables.size >= MAX_CACHED_SYLLABLES) this.cache.syllables.clear()
     this.cache.syllables.set(code, { pieces, contours })
     return contours
   }
 
+  // 조각들이 서로 겹칠 때만 합칩니다. 겹치지 않으면 윤곽을 그대로 모아 붙이는 편이 빠르고 모양도 그대로입니다
   private merge(pieces: Component[]): Contour[] {
+    // 조각 쌍마다 경계 상자가 겹치는지 봅니다(rectsOverlap의 음수 여유는 살짝 맞닿은 정도를 겹침으로 안 보려는 값)
     const overlap = pieces.some((a, i) =>
       pieces
         .slice(i + 1)
@@ -178,7 +194,7 @@ export class Composer {
     return pathsToContours(unionPaths(pieces.map((p) => p.paths)), this.project.style)
   }
 
-  /** 호환 자모(ㄱ, ㅏ, ㄳ …) 낱자 윤곽 */
+  // 호환 자모 낱자: 자음은 초성 그림(없으면 받침 그림), 모음은 모음 모양에 맞는 배치로 그립니다
   standaloneContours(code: number): Contour[] {
     if (!isCompatJamoCode(code)) return []
     return this.cached(`S${code}`, () => {
@@ -231,6 +247,7 @@ export class Composer {
   }
 
   /** 글자 하나의 윤곽. 한글 음절·호환 자모·영문(ASCII 인쇄 글자)이 아니면 빈 배열입니다. */
+  // 글자 종류에 따라 알맞은 방법을 고릅니다
   glyphContours(code: number): Contour[] {
     if (isSyllableCode(code)) return this.syllableContours(code)
     if (isCompatJamoCode(code)) return this.standaloneContours(code)
@@ -238,7 +255,7 @@ export class Composer {
     return []
   }
 
-  /** 글자 너비. 한글은 모두 같고, 영문은 글자마다 다릅니다. */
+  // 한글은 너비가 모두 같고, 영문은 글자마다 뼈대 너비를 따릅니다
   glyphAdvance(code: number): number {
     const { metrics, style } = this.project
     if (!isLatinCode(code)) return metrics.advance
@@ -246,7 +263,7 @@ export class Composer {
   }
 }
 
-/** 나란히 놓는 두 자모(ㄲ, ㄳ …) 사이 간격: 획 굵기에 비례 */
+// 나란히 놓는 두 자모(ㄲ 등) 사이 간격을 획 굵기에 비례하게 정합니다
 export function resolveOptionsFor(project: FontProject): ResolveOptions {
   const frame = bodyFrame(project.metrics, project.style)
   return { pairGap: (project.style.weight / (frame.x1 - frame.x0)) * 1.1 }
@@ -261,7 +278,7 @@ export function placedStrokesFor(
   return resolveJamo(project, key, layout, resolveOptionsFor(project))
 }
 
-/** 이 조합기가 글리프를 만들 수 있는 글자인지 */
+// 이 조합기가 만들 수 있는 글자 종류
 export function isComposable(code: number): boolean {
   return isSyllableCode(code) || isCompatJamoCode(code) || isLatinCode(code)
 }

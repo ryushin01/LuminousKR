@@ -14,10 +14,13 @@ import type { EngineMethods, RenderedGlyph } from './engine-protocol.ts'
  * 판(revision)이 바뀌어도 이어 쓰는 윤곽 캐시. 점 하나를 옮기면 그 자모가 들어간 조각·음절만 다시 만들고,
  * 나머지(자모 판의 다른 자모, 588자 표의 다른 음절)는 그대로 씁니다.
  */
+// 판이 바뀌어도 이어 쓰는 윤곽 캐시(워커가 살아 있는 동안 유지)
 const shared = new ComponentCache({ syllables: true })
+// 가장 최근 판의 조합기 하나. 같은 판이면 그대로 재사용합니다
 let current: { revision: number; composer: Composer } | null = null
 
 /** 같은 판(revision)의 프로젝트면 조합기를 다시 쓰고, 판이 바뀌면 이어 쓰는 캐시로 새 조합기를 만듭니다. */
+// 판 번호가 같으면 같은 조합기, 다르면 새로 만들되 캐시는 이어 받습니다
 function composerFor(project: FontProject, revision: number): Composer {
   if (!current || current.revision !== revision) {
     current = { revision, composer: new Composer(project, shared) }
@@ -25,7 +28,9 @@ function composerFor(project: FontProject, revision: number): Composer {
   return current.composer
 }
 
+// 메인 스레드가 부를 수 있는 처리기 목록(render·build·zip). 이름이 engine-protocol.ts의 EngineMethods와 짝입니다
 serveRpcInWorker({
+  // 글자·자모 목록을 받아 SVG 경로 글자로 돌려줍니다(화면에 그리기용)
   render(payload: EngineMethods['render']['payload']): RenderedGlyph[] {
     const composer = composerFor(payload.project, payload.revision)
     return payload.items.map((item) => {
@@ -42,9 +47,11 @@ serveRpcInWorker({
     })
   },
 
+  // 글꼴 파일을 만듭니다. 파일 버퍼는 transfer로 복사 없이 넘깁니다
   async build(payload: EngineMethods['build']['payload'], context) {
     // 입력한 글자만 담는 미리보기 글꼴은 편집할 때마다 다시 만들므로 이어 쓰는 캐시를 쓰고,
     // 11,172자 전체는 한 번만 만들므로 캐시에 담아 두지 않습니다.
+    // 글자 일부만 만드는 미리보기는 캐시를 쓰고, 전체 글꼴은 한 번만 만들어 캐시에 담지 않습니다
     const cache = payload.request.chars !== undefined ? shared : undefined
     const result = await buildFont(
       payload.project,
@@ -58,6 +65,7 @@ serveRpcInWorker({
     return result
   },
 
+  // 여러 파일을 ZIP 하나로 묶습니다(굵기 여러 벌 내보내기)
   async zip(payload: EngineMethods['zip']['payload'], context) {
     const zip = await createZip(
       payload.entries.map((entry) => ({ name: entry.name, data: new Uint8Array(entry.data) })),

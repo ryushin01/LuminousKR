@@ -1,6 +1,9 @@
+/**
+ * 선으로 그린 24×24 아이콘 모음입니다. 아이콘마다 SVG 경로(d 값) 한 줄만 있으면 되도록 한 부품으로 묶었습니다.
+ */
 import { type JSX, splitProps } from 'solid-js'
 
-/** 24×24 선 아이콘. 꾸밈용이므로 늘 aria-hidden이며, 이름은 감싸는 버튼에 줍니다. */
+// 아이콘 이름 → SVG 경로 문자열. as const로 이름 목록이 글자 그대로 고정됩니다
 const PATHS = {
   menu: 'M4 7h16M4 12h16M4 17h10',
   close: 'M6 6l12 12M18 6L6 18',
@@ -28,25 +31,31 @@ const PATHS = {
   plus: 'M12 5v14M5 12h14',
 } as const
 
+// keyof typeof PATHS: PATHS의 키 이름들만 허용하는 타입. 없는 이름을 쓰면 컴파일 오류가 납니다
 export type IconName = keyof typeof PATHS
 
+// SVG 속성은 모두 받되 children은 막습니다(그림은 이 부품이 정함)
 type IconProps = Omit<JSX.SvgSVGAttributes<SVGSVGElement>, 'children'> & {
   name: IconName
   size?: number
 }
 
+// name으로 고른 아이콘을 그립니다
 export function Icon(props: IconProps) {
   const [local, rest] = splitProps(props, ['name', 'size'])
   return (
     <svg
       width={local.size ?? 20}
       height={local.size ?? 20}
+      // 그림 좌표계는 24×24로 고정하고, 실제 크기는 width·height로 늘리고 줄입니다
       viewBox="0 0 24 24"
       fill="none"
+      // 선 색을 주변 글자 색에 맞춥니다. 버튼 색이 바뀌면 아이콘도 같이 바뀝니다
       stroke="currentColor"
       stroke-width="1.8"
       stroke-linecap="round"
       stroke-linejoin="round"
+      // 꾸밈이므로 화면 낭독기가 읽지 않게 합니다
       aria-hidden="true"
       {...rest}
     >

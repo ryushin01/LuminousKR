@@ -13,6 +13,7 @@ export type PageSource = { label: string; bitmap: ImageBitmap }
 /** 읽은 쪽과, 쪽 수 한도 때문에 건너뛴 쪽 수 */
 export type ReadResult = { pages: PageSource[]; skippedPages: number }
 
+// 한 번에 읽을 쪽 수 상한. 긴 PDF가 메모리를 다 쓰지 않게 막습니다
 export const MAX_PDF_PAGES = 6
 const MAX_FILE_BYTES = 40 * 1024 * 1024
 /** PDF를 그림으로 바꿀 때의 배율 (1 = 72dpi, 2.5 ≈ 180dpi) */
@@ -28,12 +29,15 @@ export function pageCanvasSize(
   width: number,
   height: number,
 ): { scale: number; width: number; height: number } {
+  // 넓이 비율의 제곱근을 쓰면 가로·세로 길이 비율로 바뀌어, 넓이가 상한을 넘지 않게 됩니다
   const scale = Math.min(PDF_SCALE, Math.sqrt(MAX_PAGE_PIXELS / (width * height)))
   const w = Math.max(1, Math.floor(width * scale))
+  // 가로를 정수로 내린 뒤 세로가 상한 안에 들도록 한 번 더 줄입니다
   const h = Math.max(1, Math.min(Math.floor(height * scale), Math.floor(MAX_PAGE_PIXELS / w)))
   return { scale, width: w, height: h }
 }
 
+// 브라우저가 붙인 종류(MIME)나 .pdf 확장자 중 하나라도 맞으면 PDF로 봅니다
 export function isPdf(file: File): boolean {
   return file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
 }
@@ -66,9 +70,11 @@ async function renderPdf(file: File): Promise<ReadResult> {
     data: new Uint8Array(await file.arrayBuffer()),
     ...pdfjsDataUrls(pdfjs.version),
   })
+  // 브라우저 전역 이름 document와 겹치지 않도록 뒤에 _를 붙였습니다
   const document_ = await task.promise
   try {
     const pages: PageSource[] = []
+    // 쪽 수가 한도를 넘으면 앞쪽만 읽고, 나머지 쪽 수는 알림에 씁니다
     const count = Math.min(document_.numPages, MAX_PDF_PAGES)
     for (let i = 1; i <= count; i++) {
       const page = await document_.getPage(i)
@@ -87,6 +93,7 @@ async function renderPdf(file: File): Promise<ReadResult> {
         canvas.width = 0
         canvas.height = 0
       }
+      // pdf.js가 이 쪽을 위해 잡아 둔 내부 자료를 풀어 줍니다
       page.cleanup()
     }
     return { pages, skippedPages: document_.numPages - count }
@@ -121,6 +128,7 @@ export async function readPageSources(file: File): Promise<ReadResult> {
     throw new ImportFileError(`${file.name}: PDF나 그림 파일(PNG·JPEG·WebP)만 올릴 수 있습니다.`)
   }
   try {
+    // 그림 파일은 브라우저가 바로 해독해 비트맵으로 만듭니다
     return { pages: [{ label: file.name, bitmap: await createImageBitmap(file) }], skippedPages: 0 }
   } catch {
     throw new ImportFileError(

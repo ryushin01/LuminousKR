@@ -1,3 +1,6 @@
+/**
+ * 양식 종류(세트) 세 가지와 그 안의 자모 목록입니다. 인쇄할 양식과 인식할 양식이 같은 목록을 씁니다.
+ */
 import { BASIC_JAMO_KEYS, type JamoKey } from '@/entities/font'
 import {
   BIT_CENTERS,
@@ -15,11 +18,13 @@ export type TemplateSet = {
 }
 
 /** 양식 종류 (한 장에 하나) */
+// 세트 번호는 양식 위쪽 비트로 인쇄되므로 바꾸면 이미 찍은 양식을 잘못 읽습니다
 export const TEMPLATE_SETS: readonly TemplateSet[] = [
   {
     id: 1,
     name: '기본 자모 24자',
     description: '자음 14자와 모음 10자. 이것만 그려도 11,172자가 만들어집니다.',
+    // 기본 자모 24자는 작업실의 기본 목록과 같은 것을 씁니다
     keys: BASIC_JAMO_KEYS,
   },
   {
@@ -72,6 +77,7 @@ export function templateSet(id: number): TemplateSet | undefined {
   return TEMPLATE_SETS.find((set) => set.id === id)
 }
 
+// 워커에 넘길 양식 기하: 페이지 크기, 표식 위치, 비트 위치, 세트별 칸
 export function templateGeometry(): TemplateGeometry {
   return {
     page: PAGE,

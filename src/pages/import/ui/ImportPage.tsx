@@ -11,6 +11,7 @@ import { UploadPanel } from './UploadPanel.tsx'
 
 export function ImportPage() {
   usePageTitle('가져오기')
+  // 세 패널이 같은 상태를 봐야 하므로 여기서 한 번만 만듭니다
   const importer = createImporter()
   return (
     <div class={styles.page}>

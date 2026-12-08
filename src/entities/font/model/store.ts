@@ -1,4 +1,10 @@
+/**
+ * 글꼴 프로젝트의 "하나뿐인 원본"을 들고 있는 저장소입니다. 화면은 여기서 읽고 editProject로만 고칩니다.
+ * 이 파일이 맡는 일: ① 값 보관(Solid Store) ② 되돌리기·다시 하기 ③ 브라우저 저장소(localStorage)에 자동 저장
+ * ④ 다른 탭과 맞추기. ③④가 복잡한 것은 "열 수 없는 저장본을 잃지 않기"와 "여러 탭이 서로 덮어쓰지 않기" 때문입니다.
+ */
 import { batch, createSignal } from 'solid-js'
+// Store: 깊은 속성까지 변화를 알아채는 반응형 객체. produce는 복사본을 고치듯 쓰면 되는 도구, reconcile은 새 값과 달라진 부분만 갱신하는 도구
 import { createStore, produce, reconcile, unwrap } from 'solid-js/store'
 import {
   type KeptText,
@@ -19,17 +25,22 @@ import {
 import { createPresetProject } from './preset.ts'
 import type { FontProject } from './types.ts'
 
+// 되돌리기 기록은 최대 80개까지만 둡니다(메모리 보호)
 const HISTORY_LIMIT = 80
 /** 같은 묶음 이름으로 이 시간 안에 이어진 변경은 되돌리기 한 번으로 묶습니다 (슬라이더 끌기 등). */
 const COALESCE_MS = 900
 /** 바뀐 뒤 이만큼 더 바뀌지 않으면 저장합니다 (끄는 동안 매번 쓰지 않게). */
 const SAVE_DELAY_MS = 400
 
+// 저장소(localStorage). 시험에서 바꿔 끼울 수 있게 변수로 둡니다
 let storage = projectStorage()
 const loaded = loadSaved(storage)
 
+// createStore가 [읽기 전용 객체, 고치는 함수] 쌍을 돌려줍니다. 처음 값은 저장된 것, 없으면 기본 프리셋
 const [project, setProject] = createStore<FontProject>(loaded.project ?? createPresetProject())
+// 프로젝트가 바뀔 때마다 1씩 커지는 번호. 워커 캐시를 맞추는 데 씁니다
 const [revision, setRevision] = createSignal(0)
+// 되돌리기·다시 하기 기록의 개수. 기록 배열 자체는 반응형이 아니라서, 버튼 활성 여부를 위해 개수만 신호로 따로 둡니다
 const [pastSize, setPastSize] = createSignal(0)
 const [futureSize, setFutureSize] = createSignal(0)
 const [saveFailure, setSaveFailure] = createSignal<Exclude<SaveOutcome, 'ok'> | null>(null)
@@ -49,8 +60,10 @@ const [pause, setPause] = createSignal<SavePause | null>(
   loaded.inPlace !== null ? 'unreadable-here' : null,
 )
 
+// 되돌리기 기록(과거)과 다시 하기 기록(미래). 지금 상태의 복사본을 쌓아 둡니다
 const past: FontProject[] = []
 const future: FontProject[] = []
+// 직전 변경의 묶음 이름과 시각. 같은 이름이 0.9초 안에 이어지면 기록을 새로 만들지 않습니다
 let lastCoalesce: { key: string; at: number } | null = null
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 /** 이 탭이 마지막으로 쓰거나 받아 맞춘 저장 원문 (다른 탭의 지난 이벤트를 거르는 기준) */
@@ -68,12 +81,14 @@ let dirty = false
 let discarded: string[] = []
 
 // 되돌리기용 복사본은 추적하지 않고 그 순간의 값을 뜹니다.
+// structuredClone: 깊은 복사. unwrap으로 Store 껍데기를 벗긴 순수 객체를 복사합니다
 const snapshot = (): FontProject => structuredClone(unwrap(project))
 
 /**
  * 쓰기 바로 전에 저장된 값을 확인합니다. 이 탭이 본 적 없는 읽지 못하는 원문(다른 탭의 더 새 형식 등)이 있으면,
  * storage 이벤트가 아직 오지 않았더라도 덮어쓰지 않고 멈춥니다. 쓸 수 있으면 true
  */
+// 쓰기 직전에 저장소를 다시 읽어, 이 탭이 모르는 읽을 수 없는 내용이 있으면 덮어쓰지 않습니다
 function canOverwrite(): boolean {
   const current = readSavedText(storage)
   if (current === null || current === lastSeen) return true
@@ -91,6 +106,7 @@ function canOverwrite(): boolean {
  * 지금 작업을 저장소에 바로 씁니다. 쓰기 바로 전에 저장된 값을 확인하므로, 다른 탭과 차례를 맞추려면
  * withWriteLock 안에서 부릅니다(기다릴 수 없는 닫기 직전 저장만 바로 부름). 썼으면 true
  */
+// 지금 값을 바로 저장합니다. 성공하면 "이 탭이 마지막으로 본 값"을 갱신하고 dirty(저장 안 된 변경)를 끕니다
 function writeNow(): boolean {
   if (pause() || !canOverwrite()) return false
   const text = serializeProject(unwrap(project))
@@ -125,6 +141,7 @@ function clearSaveTimer(): void {
  * 다른 탭과 쓰기 차례를 맞춰 저장합니다. onlyIfDirty면 잠금을 기다리는 사이 이미 저장했거나
  * 다른 탭의 작업을 받아 맞춰 쓸 것이 없어졌을 때 쓰지 않습니다.
  */
+// withWriteLock: 여러 탭이 동시에 쓰지 않도록 브라우저 잠금(Web Locks)으로 차례를 맞춥니다
 function saveNow(onlyIfDirty = false): void {
   clearSaveTimer()
   // eslint-disable-next-line solid/reactivity -- 잠금을 받은 그때의 값을 읽습니다(추적할 화면이 아님).
@@ -133,6 +150,7 @@ function saveNow(onlyIfDirty = false): void {
   })
 }
 
+// 마지막 변경 뒤 0.4초가 지나야 저장합니다(슬라이더를 끄는 동안 매번 쓰지 않게 하는 디바운스)
 function scheduleSave(): void {
   clearTimeout(saveTimer)
   saveTimer = setTimeout(() => saveNow(true), SAVE_DELAY_MS)
@@ -145,6 +163,7 @@ function scheduleSave(): void {
  * 이 탭의 변경이 모두 저장소에 있으면 true. 저장에 실패했거나 저장을 멈춘 동안 고친 것이 있거나,
  * 버린 원문을 바꿔 쓰지 못했으면 false.
  */
+// 탭을 닫기 직전에는 기다릴 수 없어 지연 중인 저장을 바로 씁니다
 export function flushProjectSave(): boolean {
   if (saveTimer !== undefined || dirty) {
     clearSaveTimer()
@@ -166,18 +185,21 @@ function clearHistory(): void {
   syncHistorySignals()
 }
 
+// 변경 직전 상태를 기록에 쌓습니다. 같은 묶음 이름으로 이어진 변경이면 기록을 늘리지 않습니다
 function pushHistory(coalesceKey?: string): void {
   const now = Date.now()
   if (coalesceKey && lastCoalesce?.key === coalesceKey && now - lastCoalesce.at < COALESCE_MS) {
     lastCoalesce.at = now
     return
   }
+  // 새 변경이 생기면 다시 하기(미래) 기록은 더 이상 의미가 없어 비웁니다
   past.push(snapshot())
   if (past.length > HISTORY_LIMIT) past.shift()
   future.length = 0
   lastCoalesce = coalesceKey ? { key: coalesceKey, at: now } : null
 }
 
+// 모든 변경 뒤의 공통 마무리: 저장 필요 표시, 번호 올리기, 기록 개수 갱신, 저장 예약
 function committed(): void {
   dirty = true
   setRevision((r) => r + 1)
@@ -186,6 +208,7 @@ function committed(): void {
 }
 
 /** 현재 글꼴 프로젝트 (읽기 전용 스토어). 읽는 곳의 JSX·효과에서 추적됩니다. */
+// 읽기 전용으로 내보냅니다. 고치려면 editProject를 써야 되돌리기·저장이 따라옵니다
 // eslint-disable-next-line solid/reactivity
 export const fontProject: FontProject = project
 
@@ -295,18 +318,21 @@ export function discardInPlaceUnreadable(): void {
  * 프로젝트를 고칩니다.
  * @param coalesce 같은 이름의 연속 변경을 되돌리기 한 번으로 묶을 때
  */
+// batch: 여러 상태 변경을 한 번에 묶어, 화면이 한 번만 갱신되게 합니다
 export function editProject(
   recipe: (draft: FontProject) => void,
   options: { coalesce?: string } = {},
 ): void {
   batch(() => {
     pushHistory(options.coalesce)
+    // recipe가 복사본(draft)을 고치면 Solid가 바뀐 부분만 반영합니다
     setProject(produce(recipe))
     committed()
   })
 }
 
 /** 프로젝트를 통째로 바꿉니다 (파일 열기, 기본값으로 되돌리기). 되돌리기로 이전 상태로 갈 수 있습니다. */
+// 통째로 교체. 새 값을 깊게 복사해 넣어, 바깥에서 그 객체를 바꿔도 프로젝트가 영향받지 않게 합니다
 export function replaceProject(next: FontProject): void {
   batch(() => {
     pushHistory()
@@ -315,6 +341,7 @@ export function replaceProject(next: FontProject): void {
   })
 }
 
+// 현재 상태를 미래에 넣고 과거에서 하나 꺼내 적용합니다
 export function undo(): void {
   const previous = past.pop()
   if (!previous) return
@@ -347,6 +374,7 @@ export function projectToJson(): string {
  * 이 탭은 다시 저장하지 않습니다(이미 같은 값).
  * 읽지 못하는 저장(더 새 버전의 형식 등)이면 맞추지 않고, 그 작업을 덮어쓰지 않도록 이 탭의 자동 저장을 멈춥니다.
  */
+// 다른 탭이 저장한 내용으로 이 탭을 맞춥니다. 읽을 수 없는 형식이면 덮어쓰지 않으려고 이 탭의 자동 저장을 멈춥니다
 export function adoptSavedProject(text: string | null): boolean {
   if (text === null) return false
   let next: FontProject
@@ -390,6 +418,7 @@ export function storageChangeToAdopt(): string | null {
  * 다시 써도 실패하면 이 탭의 작업을 메모리에 그대로 두고 실패 알림을 유지합니다.
  * 다만 다른 탭의 저장을 읽지 못하면(더 새 형식) 덮어쓰지 않도록 쓰지 않고 멈춥니다.
  */
+// 이 탭에 저장 못 한 변경이 있으면 그것이 더 최신 편집이므로 받아들이지 않고 오히려 저장해 다른 탭이 따라오게 합니다
 export function receiveOtherTabSave(text: string | null): void {
   if (text === null) return
   let readable = true
@@ -418,6 +447,7 @@ export function receiveOtherTabSave(text: string | null): void {
  * 탭 사이 맞추기와 닫기 직전 저장을 켭니다. 앱을 시작할 때 한 번 부르고, 끌 함수를 돌려줍니다.
  * storage 이벤트는 저장한 탭이 아닌 다른 탭에만 옵니다.
  */
+// 'storage' 이벤트는 값을 바꾼 탭이 아닌 다른 탭에만 도착합니다. 반환값은 구독을 끊는 함수
 export function startProjectSync(): () => void {
   const onStorage = (event: StorageEvent) => {
     if (event.storageArea && event.storageArea !== storage) return
@@ -428,10 +458,12 @@ export function startProjectSync(): () => void {
     }
     if (event.key === STORAGE_KEY) receiveOtherTabSave(storageChangeToAdopt())
   }
+  // 탭을 닫거나 숨길 때 기다리던 저장을 마무리합니다
   const onPageHide = () => flushProjectSave()
   const onVisibility = () => {
     if (document.visibilityState === 'hidden') flushProjectSave()
   }
+  // AbortController로 이벤트 구독 세 개를 한 번에 끊을 수 있습니다
   const listening = new AbortController()
   const { signal } = listening
   window.addEventListener('storage', onStorage, { signal })

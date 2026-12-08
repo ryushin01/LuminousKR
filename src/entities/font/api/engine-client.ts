@@ -1,3 +1,6 @@
+/**
+ * 엔진 워커를 부르는 메인 스레드 쪽 입구입니다. 화면은 이 함수들만 씁니다.
+ */
 import { unwrap } from 'solid-js/store'
 import { reportIfAssetLoadError } from '@/shared/lib/app-update'
 import { RpcClient, type RpcClientOptions } from '@/shared/lib/worker-rpc'
@@ -5,6 +8,7 @@ import type { BuildProgress, BuildRequest, BuildResult } from '../lib/build-font
 import type { FontProject } from '../model/types.ts'
 import type { EngineMethods, RenderItem, RenderedGlyph } from './engine-protocol.ts'
 
+// new URL(..., import.meta.url): Vite가 워커 파일을 따로 묶고 주소를 알아서 채워 줍니다. type: 'module'이라 import를 쓸 수 있습니다
 const createWorker = () =>
   new Worker(new URL('./engine.worker.ts', import.meta.url), {
     type: 'module',

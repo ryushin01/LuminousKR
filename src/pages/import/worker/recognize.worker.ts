@@ -15,9 +15,11 @@ function bitmapToGray(bitmap: ImageBitmap): GrayImage {
   const height = Math.max(1, Math.round(bitmap.height * scale))
   const canvas = new OffscreenCanvas(width, height)
   const context = canvas.getContext('2d', { willReadFrequently: true })!
+  // 투명한 부분이 검게 잡히지 않도록 흰 바탕을 먼저 깝니다
   context.fillStyle = '#fff'
   context.fillRect(0, 0, width, height)
   context.drawImage(bitmap, 0, 0, width, height)
+  // 워커로 옮겨 온 그림은 쓰고 나면 바로 닫아 메모리를 돌려줍니다
   bitmap.close()
   return rgbaToGray(context.getImageData(0, 0, width, height).data, width, height)
 }
@@ -26,6 +28,7 @@ function rasterToPng(raster: GrayImage): Promise<Blob> {
   const canvas = new OffscreenCanvas(raster.width, raster.height)
   const context = canvas.getContext('2d')!
   const image = context.createImageData(raster.width, raster.height)
+  // 밝기 값 하나를 R·G·B에 같게 넣고 불투명하게 해 흑백 그림을 RGBA로 만듭니다
   raster.data.forEach((v, i) => {
     image.data[i * 4] = v
     image.data[i * 4 + 1] = v
@@ -36,11 +39,16 @@ function rasterToPng(raster: GrayImage): Promise<Blob> {
   return canvas.convertToBlob({ type: 'image/png' })
 }
 
+// 메인 스레드의 요청을 받아 아래 두 처리기를 부릅니다
 serveRpcInWorker({
   async page(payload: RecognizeMethods['page']['payload']) {
+    // 그림을 회색조로 바꾼 뒤 양식을 인식합니다
     const result = recognizePage(bitmapToGray(payload.bitmap), payload.geometry, payload.options)
+    // 표식·양식을 못 찾은 이유는 그대로 화면에 넘깁니다
     if (!result.ok) return result
+    // 칸마다 그림을 PNG로 바꿉니다. 칸 수만큼 함께 기다립니다
     const cells = await Promise.all(
+      // 큰 그림(raster)은 보내지 않고 나머지 정보와 PNG만 보냅니다
       result.cells.map(async ({ raster, ...cell }) => ({
         ...cell,
         preview: await rasterToPng(raster),
@@ -51,6 +59,7 @@ serveRpcInWorker({
 
   async single(payload: RecognizeMethods['single']['payload']) {
     const result = recognizeSingle(bitmapToGray(payload.bitmap), payload.frame, payload.options)
+    // 잉크가 없으면 화면에 보일 안내 문구를 돌려줍니다
     if (!result) {
       return {
         ok: false,

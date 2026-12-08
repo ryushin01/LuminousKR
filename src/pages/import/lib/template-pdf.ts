@@ -45,8 +45,10 @@ function drawText(
 ) {
   let cursor = x
   let run = ''
+  // 영문은 한글보다 조금 작게 그려 줄의 키를 맞춥니다
   const latinSize = size * 0.9
   const baseline = top + size * 0.86
+  // 모아 둔 영문·숫자 덩어리를 한 번에 그리고, 커서를 그 폭만큼 옮깁니다
   const flush = () => {
     if (!run) return
     page.text(run, cursor, baseline, latinSize)
@@ -59,6 +61,7 @@ function drawText(
       flush()
       page.svgPath(d, cursor - size * 0.03, top, size / 1000)
       cursor += size * 0.94
+      // 영문 덩어리 앞의 공백은 칸 폭만큼 띄웁니다
     } else if (char === ' ' && !run) {
       cursor += size * 0.3
     } else {
@@ -98,6 +101,7 @@ export function buildTemplatePdf(
 
     // 네 모서리 표식
     page.fill(0)
+    // 네 모서리 검은 네모: 가져오기 때 기울기를 잡는 기준점입니다
     for (const c of MARKER_CENTERS)
       page.fillRect(c.x - MARKER.size / 2, c.y - MARKER.size / 2, MARKER.size, MARKER.size)
     // 양식 번호 (칠한 칸 = 1)
@@ -117,6 +121,7 @@ export function buildTemplatePdf(
     page.fill(0.3)
     INSTRUCTION_LINES.forEach((line, i) => drawText(page, line, 56, 110 + i * 14, 9.5, glyphs))
 
+    // 칸들을 놓을 자리. 배치 규칙은 template-geometry에 있습니다
     const rects = layoutCells(spec.cells.map((c) => c.key))
     spec.cells.forEach((cell, i) => {
       const rect = rects[i]!

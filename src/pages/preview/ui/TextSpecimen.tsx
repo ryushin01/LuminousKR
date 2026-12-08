@@ -17,8 +17,10 @@ export function TextSpecimen() {
   const [text, setText] = createSignal(SAMPLES.squirrel.text)
   const [size, setSize] = createSignal(56)
   const [lineHeight, setLineHeight] = createSignal(150)
+  // 글을 바꾸면 그 글의 글자만 담은 글꼴을 워커에서 새로 만듭니다
   const font = createPreviewFont(text)
 
+  // 견본 단추를 누르면 입력 칸의 글을 그 견본 글로 바꿉니다
   const choose = (id: SampleId) => {
     setSample(id)
     setText(SAMPLES[id].text)
