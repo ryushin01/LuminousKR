@@ -1,3 +1,7 @@
+/**
+ * 작업실 화면의 맨 위 조립 파일입니다. 편집기를 한 번 만들어 Context로 아래 조각들에 나눠 주고, 주소(?jamo=…)와 편집기 상태를 맞춥니다.
+ */
+// 주소의 ?뒤 값(쿼리)을 반응형으로 읽고 바꾸는 라우터 함수
 import { useSearchParams } from '@solidjs/router'
 import { Show, createEffect, on } from 'solid-js'
 import {
@@ -37,11 +41,13 @@ import { LatinPreview } from './LatinPreview.tsx'
 import { LayoutPreview } from './LayoutPreview.tsx'
 import styles from './StudioPage.module.css'
 
+// 주소에서 받는 값 셋. 모두 선택 사항이고 문자열입니다
 type StudioParams = { jamo?: string; layout?: string; char?: string }
 
 /**
  * 주소의 자모·배치 (잘못된 값이면 ㄱ 초성·기본 배치)와 영문 글자(?char=, 있으면 자모 대신 이 글자를 엶)
  */
+// 주소의 값은 밖에서 온 글자라 믿을 수 없으므로 isJamoKey 등으로 검사하고, 틀리면 기본값(ㄱ 초성, 기본 배치)을 씁니다
 function targetOf(params: Partial<StudioParams>): {
   key: JamoKey
   layout: LayoutId
@@ -57,6 +63,7 @@ function targetOf(params: Partial<StudioParams>): {
 }
 
 export function StudioPage() {
+  // 화면마다 고유한 <title>을 둡니다(낭독기·접근성)
   usePageTitle('작업실')
   // 작업실 주소(/studio?jamo=L5&layout=D, 영문은 /studio?char=A)로 특정 자모·배치나 글자를 열고,
   // 고르면 주소도 바꿔 새로 고쳐도 이어지게 합니다.
@@ -64,7 +71,8 @@ export function StudioPage() {
   const initial = targetOf(params)
   const editor = createEditor(initial.key, initial.layout, initial.latin ?? undefined)
 
-  // 주소가 바뀌면(다른 화면의 링크, 뒤로 가기) 그 자모·배치나 글자를 엽니다.
+  // 고르면 주소를 바꿉니다(방문 기록은 쌓지 않음). 기본 배치면 layout은 생략합니다.
+  // ① 주소 → 편집기: 뒤로 가기나 다른 화면의 링크로 주소가 바뀌면 그 자모·글자를 엽니다. defer로 첫 실행은 건너뜁니다(이미 초기값으로 만들었으므로)
   createEffect(
     on(
       () => targetOf(params),
@@ -79,7 +87,6 @@ export function StudioPage() {
       { defer: true },
     ),
   )
-  // 고르면 주소를 바꿉니다(방문 기록은 쌓지 않음). 기본 배치면 layout은 생략합니다.
   createEffect(
     on(
       [editor.key, editor.layout, editor.latin],
@@ -87,10 +94,12 @@ export function StudioPage() {
         const current = targetOf(params)
         if (latin !== null) {
           if (current.latin !== latin) {
+            // ② 편집기 → 주소: 고를 때 주소도 바꿔 새로 고쳐도 이어지게 합니다. replace: true라 방문 기록을 쌓지 않아 뒤로 가기가 꼬이지 않습니다
             setParams({ char: latin, jamo: undefined, layout: undefined }, { replace: true })
           }
           return
         }
+        // 이미 같은 주소면 다시 쓰지 않습니다(①과 ②가 서로를 무한히 부르지 않게 하는 안전장치)
         if (current.latin === null && current.key === key && current.layout === layout) return
         setParams(
           { char: undefined, jamo: key, layout: layout === homeLayout(key) ? undefined : layout },
@@ -126,6 +135,7 @@ export function StudioPage() {
         </div>
       </PageHeader>
 
+      {/* 이 아래 모든 조각이 useEditor()로 같은 편집기를 꺼냅니다 */}
       <EditorContext.Provider value={editor}>
         <div class={styles.workspace}>
           <Panel title="자모·글자 고르기" class={styles.palette}>

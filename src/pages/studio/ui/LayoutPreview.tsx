@@ -12,16 +12,18 @@ import { formatNumber } from '@/shared/lib/format'
 import { useEditor } from '../model/editor-context.ts'
 import styles from './LayoutPreview.module.css'
 
-/** 이 자모가 들어가는 음절 수 (초성 588, 중성 532, 종성 399) */
+// 초성이 쓰이는 음절 수 = 모음 21 × 받침 28 = 588, 중성 = 초성 19 × 받침 28 = 532, 종성 = 초성 19 × 모음 21 = 399
 const SYLLABLES_PER_ROLE = { L: 21 * 28, V: 19 * 28, T: 19 * 21 } as const
 
 /** 지금 자모가 배치마다 어떻게 놓이는지 음절로 보여 주고, 누르면 그 배치를 고칩니다. */
 export function LayoutPreview() {
   const editor = useEditor()
   const layouts = () => layoutsOf(editor.key())
+  // 배치마다 대표 음절 하나씩을 워커에 그려 달라고 요청할 목록
   const items = createMemo<RenderItem[]>(() =>
     layouts().map((layout) => ({ type: 'char', char: sampleSyllable(editor.key(), layout) })),
   )
+  // 워커가 돌려주는 윤곽(비동기). 아직 안 왔으면 undefined라 GlyphView가 자리표시를 보여 줍니다
   const glyphs = createRenderedGlyphs(items)
   return (
     <div class={styles.wrap}>
@@ -34,6 +36,7 @@ export function LayoutPreview() {
                 <button
                   type="button"
                   class={styles.cell}
+                  // 지금 고치는 배치를 눌림 상태로 알립니다(토글 버튼)
                   aria-pressed={editor.layout() === layout ? 'true' : 'false'}
                   onClick={() => editor.selectLayout(layout)}
                 >
