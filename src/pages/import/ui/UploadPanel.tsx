@@ -12,6 +12,7 @@ export function UploadPanel(props: { importer: Importer }) {
   const inputId = createUniqueId()
   const [dragging, setDragging] = createSignal(false)
 
+  // 파일 고르기와 끌어다 놓기가 같은 길로 들어갑니다
   const take = (list: FileList | null | undefined) => {
     if (!list || list.length === 0) return
     void props.importer.addTemplateFiles([...list])

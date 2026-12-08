@@ -8,6 +8,7 @@ import styles from './ImportPage.module.css'
 /** 양식 없이 그림 한 장을 자모 하나로 (화이트보드·종이에 그린 자모 사진 등) */
 export function SinglePanel(props: { importer: Importer }) {
   const inputId = createUniqueId()
+  // 그림을 넣을 자모. 처음에는 L11로 둡니다
   const [key, setKey] = createSignal<JamoKey>('L11')
   return (
     <div class={styles.stack}>
@@ -27,6 +28,7 @@ export function SinglePanel(props: { importer: Importer }) {
           onChange={(event) => {
             const file = event.currentTarget.files?.[0]
             if (file) void props.importer.addSingleFile(file, key())
+            // 같은 파일을 다시 고를 수 있도록 입력 값을 비웁니다
             event.currentTarget.value = ''
           }}
         />

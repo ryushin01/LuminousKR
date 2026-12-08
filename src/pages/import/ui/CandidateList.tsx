@@ -14,6 +14,7 @@ import type { RecognizedStroke } from '../lib/recognize.ts'
 import type { Candidate, Importer } from '../model/importer.ts'
 import styles from './ImportPage.module.css'
 
+// 획 하나를 SVG 경로 문자열로 바꿉니다(칸 그림 위 100×100 좌표). 타원은 반원 두 개로 그립니다
 function strokePath(stroke: RecognizedStroke): string {
   if (stroke.kind === 'ellipse') {
     const { cx, cy, rx, ry } = stroke
@@ -27,14 +28,17 @@ function strokePath(stroke: RecognizedStroke): string {
 
 function describe(candidate: Candidate): string {
   const width = bodyFrame(fontProject.metrics, fontProject.style)
+  // 펜 굵기 비율에 본문 가로 길이를 곱해 글꼴 단위로 보여 줍니다
   const pen = Math.round(candidate.penWidth * (width.x1 - width.x0))
   return `획 ${candidate.strokes.length}개 · 펜 굵기 약 ${pen}단위`
 }
 
 /** 3단계: 인식 결과를 칸 그림과 나란히 보고 적용할 자모를 고릅니다. */
 export function CandidateList(props: { importer: Importer }) {
+  // 체크하면 고른 칸들의 평균 펜 굵기를 글꼴 굵기로 씁니다
   const [usePen, setUsePen] = createSignal(false)
   const [applied, setApplied] = createSignal<JamoKey[]>([])
+  // 같은 자모를 둘 이상 올렸는지. 그렇다면 안내 문구를 띄웁니다
   const hasRepeats = () => {
     const keys = props.importer.candidates.map((c) => c.key)
     return new Set(keys).size < keys.length
@@ -67,6 +71,7 @@ export function CandidateList(props: { importer: Importer }) {
         <ul class={styles.candidates}>
           <For each={props.importer.candidates}>
             {(candidate) => {
+              // 칸 그림 위에 겹쳐 보일 자모 틀의 자리
               const frame = () =>
                 frameBox(fontProject.layouts, candidate.key, homeLayout(candidate.key))
               return (

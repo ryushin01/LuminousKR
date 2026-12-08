@@ -26,6 +26,7 @@ function cellSpec(key: JamoKey): TemplateCellSpec {
   const boxes = fontProject.layouts[layout]
   const role = parseJamoKey(key).role
   const frame = frameBox(fontProject.layouts, key, layout)
+  // 같은 배치에서 이 자모와 함께 놓이는 다른 자모의 자리(연한 점선)입니다. 역할에 따라 빼고 더합니다
   const context = [
     role !== 'L' ? boxes.L : null,
     role !== 'V' && !(boxes.Vh && role === 'T') ? boxes.V : null,
@@ -42,6 +43,7 @@ export function TemplatePanel() {
   const [message, setMessage] = createSignal('')
   const [error, setError] = createSignal('')
   const [busy, setBusy] = createSignal(false)
+  // 연타 방지. 만드는 중에는 화면 상태를 기다리지 않고 바로 막습니다(busy는 화면 표시용)
   let locked = false
 
   const toggle = (id: number, on: boolean) => {
@@ -82,6 +84,7 @@ export function TemplatePanel() {
         -7_000_001,
         chars.map((char) => ({ type: 'char', char })),
       )
+      // 글자 → 윤곽 경로 표로 바꿔 PDF 쓰기 함수에 넘깁니다
       const map = new Map(chars.map((char, i) => [char, glyphs[i]?.d ?? '']))
       downloadFile(
         buildTemplatePdf(pages, map),
