@@ -33,8 +33,12 @@ jobs:
       - run: pnpm build:all
         env:
           BASE_PATH: /LuminousKR/
+      # 재실행할 때 같은 이름의 아티팩트가 쌓여 배포가 실패하므로(Multiple artifacts), 실행 시도마다 이름을 다르게 함
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: dist
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
