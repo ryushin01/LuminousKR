@@ -25,10 +25,12 @@ import {
 import { type CellRect, type TemplateGeometry, setFromBits } from './template-geometry.ts'
 
 /** 인식한 획 (음절 좌표 0~1, y 아래로) */
+// 인식한 획. 음절 좌표(0~1, y 아래로)로 옮긴 것이라 작업실 획과 같은 모양입니다
 export type RecognizedStroke =
   | { kind: 'path'; points: Point[]; closed: boolean; smooth: boolean }
   | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number }
 
+// divisions: 격자에 맞출 칸 수(없으면 맞추지 않음), smooth: 점이 셋 이상인 획을 곡선으로
 export type RecognizeOptions = {
   /** 격자에 맞출 칸 수 (null이면 맞추지 않음) */
   divisions: number | null
@@ -51,6 +53,7 @@ export type PageResult =
   | { ok: true; setId: number; cells: CellResult[]; empty: string[] }
   | { ok: false; reason: 'markers' | 'set'; message: string }
 
+// 칸 하나를 떠내는 그림 크기(픽셀)
 const CELL_PIXELS = 160
 
 /* ── 획 추출 ── */
@@ -62,6 +65,7 @@ function strokeLength(points: readonly Point[]): number {
   return sum
 }
 
+// 점을 격자점으로 옮기고 같은 자리의 중복 점은 뺍니다
 function snap(points: Point[], divisions: number | null): Point[] {
   if (!divisions) return points
   const out: Point[] = []
@@ -77,6 +81,7 @@ function snap(points: Point[], divisions: number | null): Point[] {
 }
 
 /** 잉크 그림(정사각, 한 변 size 픽셀) → 정규화 좌표의 획 */
+// 잉크 그림을 얇게 깎고(thin) 가지를 따라 획으로 만듭니다. 펜 굵기는 잉크 넓이 ÷ 뼈대 길이로 잽니다
 export function strokesFromRaster(
   ink: BinaryImage,
   options: RecognizeOptions,
@@ -85,23 +90,28 @@ export function strokesFromRaster(
   const skeleton = thin(ink)
   const skeletonCount = countInk(skeleton)
   if (skeletonCount === 0) return { strokes: [], penWidth: 0 }
+  // 펜 굵기 추정: 잉크 화소 수를 뼈대 화소 수로 나눈 값이 대략 펜 두께입니다
   const penWidth = countInk(ink) / skeletonCount / size
   const traced = traceSkeleton(skeleton, {
+    // 잔가지 길이 기준은 그림 크기와 펜 굵기에 비례해 정합니다
     spurLength: Math.max(6, size * 0.05 + penWidth * size * 0.6),
     directionReach: Math.max(5, size * 0.05),
     straightness: -0.72,
   })
   const strokes: RecognizedStroke[] = []
   for (const stroke of traced) {
+    // 너무 짧은 획(그림 크기의 3.5% 미만)은 잡티로 보고 버립니다
     if (stroke.points.length < 2 || strokeLength(stroke.points) < size * 0.035) continue
     const scaled = stroke.points.map((p) => ({ x: (p.x + 0.5) / size, y: (p.y + 0.5) / size }))
     if (stroke.closed) {
+      // 닫힌 고리가 타원에 가까우면 타원 획으로 바꿉니다(ㅇ)
       const ellipse = asEllipse(scaled)
       if (ellipse) {
         strokes.push({ kind: 'ellipse', ...ellipse })
         continue
       }
     }
+    // 손으로 떨린 점을 줄여 획을 깔끔하게 합니다
     const simplified = simplifyPolyline(scaled, 0.014, stroke.closed)
     const points = snap(simplified, options.divisions)
     if (points.length === 0) continue
@@ -118,6 +128,7 @@ export function strokesFromRaster(
 /* ── 양식 찾기 ── */
 
 /** 네 모서리의 검은 네모를 찾습니다 (왼쪽 위부터 시계 방향). */
+// 네 모서리의 검은 네모를 찾습니다. 크기·모양·위치가 조건에 맞는 것만 후보로 봅니다
 export function findMarkers(gray: GrayImage): Point[] | null {
   const { width, height } = gray
   const minDim = Math.min(width, height)
@@ -126,7 +137,9 @@ export function findMarkers(gray: GrayImage): Point[] | null {
   const candidates = components.filter((c) => {
     const w = c.x1 - c.x0 + 1
     const h = c.y1 - c.y0 + 1
+    // 채움 비율: 네모라면 사각 상자 안을 거의 다 채워야 합니다
     const fill = c.area / (w * h)
+    // 가로세로 비율이 거의 1인지 확인합니다
     const aspect = w / h
     return (
       c.area >= (minDim * 0.012) ** 2 &&
@@ -155,12 +168,15 @@ export function findMarkers(gray: GrayImage): Point[] | null {
     }
     return best
   })
+  // 네 모서리 모두 찾았고, 서로 다른 네모여야 합니다
   if (picked.some((c) => !c) || new Set(picked).size !== 4) return null
   const areas = picked.map((c) => c!.area)
+  // 크기가 너무 차이 나면 표식이 아닌 것으로 보고 실패
   if (Math.max(...areas) / Math.min(...areas) > 4) return null
   return picked.map((c) => ({ x: c!.cx, y: c!.cy }))
 }
 
+// 비트 칸의 가운데를 살펴 칠해졌는지 봅니다. 주변 아홉 점의 평균이 종이 밝기의 55% 미만이면 칠한 것
 function isDark(gray: GrayImage, h: Homography, center: Point, paper: number): boolean {
   let sum = 0
   const offsets = [-1.6, 0, 1.6]
@@ -174,6 +190,7 @@ function isDark(gray: GrayImage, h: Homography, center: Point, paper: number): b
 }
 
 /** 칸 하나를 바로잡은 정사각 그림으로 떠냅니다. */
+// 칸 하나를 원근 변환으로 바로잡아 정사각 그림으로 떠냅니다
 export function sampleCell(
   gray: GrayImage,
   h: Homography,
@@ -194,6 +211,7 @@ export function sampleCell(
 }
 
 /** 칸 테두리 선이 잉크로 잡히지 않게 가장자리를 비웁니다. */
+// 칸 테두리 선이 잉크로 잡히지 않게 가장자리를 비웁니다
 function clearBorder(image: BinaryImage, margin: number): BinaryImage {
   const { width, height } = image
   const data = image.data.slice()
@@ -206,6 +224,7 @@ function clearBorder(image: BinaryImage, margin: number): BinaryImage {
   return { width, height, data }
 }
 
+// 칸 그림의 잉크를 가려냅니다: 상대 밝기로 이진화하고 테두리를 지운 뒤 작은 얼룩을 뺍니다
 export function inkOfCell(cellGray: GrayImage): BinaryImage {
   const size = cellGray.width
   const binary = clearBorder(relativeBinarize(cellGray, 0.58), Math.round(size * 0.03))
@@ -215,6 +234,7 @@ export function inkOfCell(cellGray: GrayImage): BinaryImage {
 /**
  * 양식 한 쪽을 인식합니다. 사진이 뒤집혀 있어도 표식 순서를 돌려 가며 양식 번호를 맞춰 봅니다.
  */
+// 양식 한 쪽을 인식합니다. 사진이 뒤집혀 있으면 표식 순서를 네 번 돌려 맞는 것을 찾습니다
 export function recognizePage(
   gray: GrayImage,
   geometry: TemplateGeometry,
@@ -230,10 +250,12 @@ export function recognizePage(
     }
   }
   const paper = percentile(gray, 0.9)
+  // 표식 순서 네 가지(회전 0·90·180·270도)를 차례로 시험합니다
   for (let turn = 0; turn < 4; turn++) {
     const image = [0, 1, 2, 3].map((i) => found[(i + turn) % 4]!)
     const h = solveHomography(geometry.markers, image)
     if (!h) continue
+    // 위쪽 비트 칸을 읽어 어느 양식인지 정합니다
     const setId = setFromBits(geometry.bits.map((c) => isDark(gray, h, c, paper)))
     const set = geometry.sets.find((s) => s.id === setId)
     if (!set) continue
@@ -243,6 +265,7 @@ export function recognizePage(
       const raster = sampleCell(gray, h, cell)
       const ink = inkOfCell(raster)
       const ratio = countInk(ink) / (ink.width * ink.height)
+      // 잉크가 거의 없는 칸은 빈 칸으로 봅니다
       if (ratio < 0.004) {
         empty.push(cell.key)
         continue
@@ -268,6 +291,7 @@ export function recognizePage(
  * 양식 없이 그림 한 장을 자모 하나로: 잉크가 있는 곳을 잘라 그 자모의 틀에 맞춥니다.
  * @param frame 자모 틀 (음절 좌표)
  */
+// 양식 없이 그림 한 장을 자모 하나로: 잉크가 있는 곳을 잘라 자모 틀에 맞춥니다
 export function recognizeSingle(
   gray: GrayImage,
   frame: { x0: number; y0: number; x1: number; y1: number },
@@ -293,6 +317,7 @@ export function recognizeSingle(
   }
   if (x0 === Infinity) return null
   // 잉크 영역을 감싸는 정사각을 떠내고(가로세로 비율 유지), 그린 범위를 틀에 맞춥니다.
+  // 잉크를 감싸는 정사각형을 떠냅니다(가장자리에 여유를 조금 둠)
   const side = Math.max(x1 - x0, y1 - y0) * 1.12 + 4
   const cx = (x0 + x1) / 2
   const cy = (y0 + y1) / 2
@@ -317,6 +342,7 @@ export function recognizeSingle(
   const bh = Math.max(1e-3, (y1 - y0) / side)
   const fw = frame.x1 - frame.x0
   const fh = frame.y1 - frame.y0
+  // 떠낸 그림의 좌표를 자모 틀로 늘여 옮깁니다
   const map = (p: Point): Point => ({
     x: frame.x0 + ((p.x - bx0) / bw) * fw,
     y: frame.y0 + ((p.y - by0) / bh) * fh,
