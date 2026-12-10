@@ -12,3 +12,6 @@ public/fixtures
 src/app/styles/fonts/luminous-sans*
 # pnpm train:jamo가 만드는 자모 인식 모델
 src/pages/studio/worker/jamo-model/
+# 로컬 도구가 만드는 파일(저장소에 올리지 않음)
+.impeccable
+.playwright-mcp
