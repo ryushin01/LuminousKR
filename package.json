@@ -42,7 +42,7 @@
     "@tensorflow/tfjs-core": "4.22.0",
     "@tensorflow/tfjs-layers": "4.22.0",
     "brotli-wasm": "^3.0.1",
-    "clipper2-ts": "2.0.1-19",
+    "clipper2-ts": "2.0.1",
     "opentype.js": "^2.0.0",
     "pdfjs-dist": "^6.5.438",
     "solid-js": "^1.9.19"
