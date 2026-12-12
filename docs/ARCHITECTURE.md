@@ -4,7 +4,7 @@
 
 ## 계층
 
-Feature-Sliced Design v2.1. 위 층이 아래 층을 가져오며 `pnpm lint:fsd`(Steiger)가 검사합니다. 층별 슬라이스 표는 `docs/development.md`의 '구조'에 있습니다.
+Feature-Sliced Design v2.1. 위 층이 아래 층을 가져오며 `pnpm lint:fsd`(Steiger)가 검사합니다. 층별 슬라이스 표는 `docs/DEVELOPMENT.md`의 '구조'에 있습니다.
 
 ```
 app → pages → widgets → features → entities → shared
@@ -30,7 +30,7 @@ app → pages → widgets → features → entities → shared
 
 - 무거운 계산(조합, 글꼴 만들기, 이미지 인식)은 모두 Web Worker에서 하고 화면 스레드는 그리기만 합니다(`shared/lib/worker-rpc`)
 - 배경은 WebGL2(`widgets/cosmos-backdrop`)이며 멈춤 버튼과 `prefers-reduced-motion`을 지킵니다
-- 서비스 워커(`scripts/sw-template.js` → `sw.js`)가 설치 뒤 오프라인 사용을 맡습니다(`docs/deployment.md`)
+- 서비스 워커(`scripts/sw-template.js` → `sw.js`)가 설치 뒤 오프라인 사용을 맡습니다(`docs/DEPLOYMENT.md`)
 
 ## 저장과 호환
 
@@ -38,4 +38,4 @@ app → pages → widgets → features → entities → shared
 
 ## 배포
 
-`pnpm build`(`vite build` + `scripts/postbuild.mjs`)가 화면별 HTML 사본·404·서비스 워커·`licenses/`를 만들고, GitHub Pages가 올립니다. 세부는 `docs/deployment.md`.
+`pnpm build`(`vite build` + `scripts/postbuild.mjs`)가 화면별 HTML 사본·404·서비스 워커·`licenses/`를 만들고, GitHub Pages가 올립니다. 세부는 `docs/DEPLOYMENT.md`.
