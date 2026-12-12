@@ -20,7 +20,7 @@
 
 `Button`, `Icon`, `Logo`, `NoticeCard`, `PageHeader`, `Panel`, `RangeField`, `Segmented`, `SelectField`, `StatusMessage`, `Tabs`, `TextField`. 각각 CSS Modules와 스토리(`*.stories.tsx`)가 있고, Storybook `a11y.test: 'error'`로 axe 위반이 있으면 시험이 실패합니다.
 
-- 슬라이더·하나 고르기 묶음·탭은 Ark UI(`@ark-ui/solid`)로 만들고 키보드·ARIA 동작을 Ark가 맡습니다. 그대로 둔 것과 이유는 `docs/development.md`의 '공용 조작 부품과 Ark UI'
+- 슬라이더·하나 고르기 묶음·탭은 Ark UI(`@ark-ui/solid`)로 만들고 키보드·ARIA 동작을 Ark가 맡습니다. 그대로 둔 것과 이유는 `docs/DEVELOPMENT.md`의 '공용 조작 부품과 Ark UI'
 - 조작 크기 24×24px 이상, 초점 표시(`:focus-visible`)를 지우지 않습니다
 - 전역 도구 클래스는 `visually-hidden`뿐이고, 나머지 CSS 클래스는 CSS Modules의 camelCase입니다(Stylelint `selector-class-pattern`)
 

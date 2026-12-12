@@ -44,7 +44,7 @@
 
 ## 테스트
 
-한 번에: `pnpm check`(CI와 같은 단계, [CI · 배포](deployment.md#ci-githubworkflowsciyml)). 기준은 스스로 낮추지 않습니다.
+한 번에: `pnpm check`(CI와 같은 단계, [CI · 배포](DEPLOYMENT.md#ci-githubworkflowsciyml)). 기준은 스스로 낮추지 않습니다.
 
 - **커버리지**(`pnpm test:coverage`, `vitest.config.ts`): 로직 계층(`entities/font/lib`, `entities/font/model/{derivation,layout}`, `shared/lib/geometry`, `shared/lib/{font-file,zip}`·`pages/export/model`, `pages/import/lib/{recognize,template-*}`·`shared/lib/image`)은 줄·문장·함수·분기 80% 이상, 전체는 줄 65·문장 60·함수 47·분기 61% 이상. 화면·워커 진입점은 jsdom에 Worker가 없어 E2E에서 봅니다.
 - **시각 회귀**(`e2e/visual.spec.ts`): 모든 화면(1280×800·390×844)과 Storybook 모든 스토리. 기준 그림은 Linux CI 결과라 Linux에서만 돌고(`VISUAL=1`로 억지로 켤 수 있음, macOS 그림은 커밋하지 않음), WebGL 배경은 `e2e/visual.css`로 숨기고 판 번호는 가립니다. 화면을 일부러 바꿨으면 CI의 차이 그림을 확인한 뒤 Linux에서 `--update-snapshots`로 다시 만들거나, 지운 뒤 CI가 올린 `new-snapshots-chromium`을 커밋합니다.

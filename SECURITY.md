@@ -18,7 +18,7 @@
 
 ## 콘텐츠 보안 정책(CSP)
 
-`vite.config.ts`의 `contentSecurityPolicy` 플러그인이 앱 프로덕션 HTML에 `<meta http-equiv="Content-Security-Policy">`를 넣습니다(스크립트·워커 같은 출처, eval 금지). GitHub Pages는 응답 헤더를 바꿀 수 없어 `frame-ancestors`와 `X-Frame-Options`는 넣지 못합니다(호스팅을 옮기면 헤더로). E2E가 모든 화면의 CSP 위반이 없는지 검사합니다. 자세한 내용은 `docs/deployment.md`.
+`vite.config.ts`의 `contentSecurityPolicy` 플러그인이 앱 프로덕션 HTML에 `<meta http-equiv="Content-Security-Policy">`를 넣습니다(스크립트·워커 같은 출처, eval 금지). GitHub Pages는 응답 헤더를 바꿀 수 없어 `frame-ancestors`와 `X-Frame-Options`는 넣지 못합니다(호스팅을 옮기면 헤더로). E2E가 모든 화면의 CSP 위반이 없는지 검사합니다. 자세한 내용은 `docs/DEPLOYMENT.md`.
 
 ## 열어 들이는 파일
 

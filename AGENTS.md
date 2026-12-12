@@ -1,6 +1,6 @@
 # LuminousKR — 에이전트 작업 안내
 
-이 저장소에서 일하는 에이전트(Codex, Claude Code 등)를 위한 규칙입니다. 자세한 설명은 [개발 가이드](docs/development.md), [CI · 배포](docs/deployment.md), [조합 원리](docs/engine.md), [손글씨 가져오기](docs/import.md), [아키텍처](docs/ARCHITECTURE.md), [디자인 시스템](docs/DESIGN_SYSTEM.md), [런북](docs/RUNBOOK.md), [ADR](docs/adr/001-browser-only-web-worker.md), [로드맵](ROADMAP.md), [보안](SECURITY.md)에 있습니다.
+이 저장소에서 일하는 에이전트(Codex, Claude Code 등)를 위한 규칙입니다. 자세한 설명은 [개발 가이드](docs/DEVELOPMENT.md), [CI · 배포](docs/DEPLOYMENT.md), [조합 원리](docs/engine.md), [손글씨 가져오기](docs/import.md), [아키텍처](docs/ARCHITECTURE.md), [디자인 시스템](docs/DESIGN_SYSTEM.md), [런북](docs/RUNBOOK.md), [ADR](docs/adr/001-browser-only-web-worker.md), [로드맵](ROADMAP.md), [보안](SECURITY.md)에 있습니다.
 
 ## 1. 프로젝트 개요
 
