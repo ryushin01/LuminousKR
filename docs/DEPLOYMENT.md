@@ -6,7 +6,7 @@ pull request와 main push마다 실행합니다. 같은 브랜치에 새 커밋�
 
 모든 작업은 `pnpm check <단계>`(`scripts/check.mjs`)를 불러, 로컬에서 `pnpm check`로 같은 검사를 돌릴 수 있습니다.
 
-1. **바뀐 경로**(`dorny/paths-filter`): 마크다운·`docs/`만 바뀌었으면 아래 무거운 작업을 건너뜁니다.
+1. **바뀐 경로**(`dorny/paths-filter`): 마크다운·`docs/`만 바뀌었으면 아래 무거운 작업을 건너뛰고 **문서 서식** 작업(`pnpm format:check`)만 돌립니다.
 2. **정적 검사 · 단위 · 성능 기록**(빌드와 동시에): `pnpm check static unit perf` — 린트·FSD·형식·타입, 단위 시험과 커버리지 기준(로직 계층 80%, 전체는 2.0.5 측정값 이상), 커버리지 표와 성능 기록(11,172자 계산·OTF 만들기 시간)을 작업 요약(`$GITHUB_STEP_SUMMARY`)에 씁니다.
 3. **빌드 · 크기 예산**: `pnpm check build` — `build:all`과 크기 예산(`.size-limit.json`). 만든 `dist`를 결과물로 넘깁니다(1일).
 4. **E2E (엔진 × 2조각)**: 크로미움·WebKit을 각각 `--shard=1/2`·`2/2`로 나눠 넷이 동시에. `dist`를 받아 `pnpm check e2e -- --project=<엔진> --shard=<n>/2`. 시각 회귀(`e2e/visual.spec.ts`)는 크로미움에서만, 기준 그림이 없으면 `new-snapshots-*`로 올리고 실패합니다.

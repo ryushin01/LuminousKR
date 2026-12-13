@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  # 문서(*.md, docs/)만 바뀌면 무거운 검사를 건너뜀(필수 검사는 아래 결과 작업이 대신 통과)
+  # 문서(*.md, docs/)만 바뀌면 무거운 검사를 건너뛰고 서식 검사만 함(필수 검사는 아래 결과 작업이 대신 통과)
   changes:
     name: 바뀐 경로
     runs-on: ubuntu-latest
@@ -30,6 +30,22 @@ jobs:
             code:
               - '!**/*.md'
               - '!docs/**'
+
+  # 문서만 바뀐 PR도 서식 검사(Prettier)는 함(코드가 바뀌면 verify의 정적 검사에 들어 있어 건너뜀)
+  docs:
+    name: 문서 서식
+    needs: changes
+    if: needs.changes.outputs.code != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6.1.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
 
   # 정적 검사·단위 시험(커버리지)·성능 기록: pnpm check static unit perf (빌드와 동시에)
   verify:
@@ -172,10 +188,10 @@ jobs:
   # 저장소 보호 규칙의 필수 검사 이름. 위 작업이 모두 통과(또는 문서만 바뀌어 건너뜀)해야 통과
   result:
     name: Lint · Typecheck · Test · Build · E2E
-    needs: [changes, verify, build, e2e, lighthouse]
+    needs: [changes, docs, verify, build, e2e, lighthouse]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "changes=${{ needs.changes.result }} verify=${{ needs.verify.result }} build=${{ needs.build.result }} e2e=${{ needs.e2e.result }} lighthouse=${{ needs.lighthouse.result }}"
+          echo "changes=${{ needs.changes.result }} docs=${{ needs.docs.result }} verify=${{ needs.verify.result }} build=${{ needs.build.result }} e2e=${{ needs.e2e.result }} lighthouse=${{ needs.lighthouse.result }}"
           if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then exit 1; fi
