@@ -18,6 +18,7 @@
 - [시작하기](#시작하기)
 - [프로젝트 구조](#프로젝트-구조)
 - [문서](#문서)
+- [웹 폰트](#웹-폰트)
 - [출처](#출처)
 
 ## 핵심 화면
@@ -123,12 +124,19 @@ src/
 | [CI · 배포](docs/DEPLOYMENT.md) | GitHub Actions, GitHub Pages, 화면별 HTML |
 | [버전 기록](CHANGELOG.md) | 버전별 변경 내용 |
 
+## 웹 폰트
+
+| 글꼴 | 저작자 | 사용 허락 | 원본 |
+|---|---|---|---|
+| Syne (화면 글꼴, 영문·숫자) | Bonjour Monde, Lucas Descroix 외 | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Syne) · [Fontsource](https://fontsource.org/fonts/syne) |
+| IBM Plex Sans KR (화면 글꼴, 한글. 줄인 파일 이름은 `LuminousSans`) | IBM Corp. (Mike Abbink, Bold Monday) | SIL OFL 1.1 | [google/fonts](https://github.com/google/fonts/tree/main/ofl/ibmplexsanskr) |
+
+글꼴은 모두 같은 사이트에서 제공하고(외부 CDN 없음), IBM Plex Sans KR은 화면 글자 파일과 글자 묶음별 조각으로 나눕니다([개발 가이드 · 글꼴](docs/DEVELOPMENT.md#글꼴), OFL 전문 `scripts/fonts/ibm-plex-sans-kr/OFL.txt`). 배포본의 `licenses/`에 두 글꼴의 OFL 전문과 WOFF2 압축기(brotli-wasm·rust-brotli)의 사용 허락 전문을 함께 둡니다([LuminousSans](https://ryushin01.github.io/LuminousKR/licenses/LuminousSans-OFL.txt) · [Syne](https://ryushin01.github.io/LuminousKR/licenses/Syne-OFL.txt)). 기본 프리셋(Luminous Modular), 아이콘, 우주 배경(WebGL), 공유 이미지와 화면 사진은 이 프로젝트에서 직접 만들었습니다.
+
 ## 출처
 
 | 자료 | 저작자 | 사용 허락 | 원본 |
 |---|---|---|---|
-| Syne (화면 글꼴, 영문·숫자) | Bonjour Monde, Lucas Descroix 외 | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Syne) · [Fontsource](https://fontsource.org/fonts/syne) |
-| IBM Plex Sans KR (화면 글꼴, 한글. 줄인 파일 이름은 `LuminousSans`) | IBM Corp. (Mike Abbink, Bold Monday) | SIL OFL 1.1 | [google/fonts](https://github.com/google/fonts/tree/main/ofl/ibmplexsanskr) |
 | opentype.js (OTF 쓰기) | Frederik De Bleser | MIT | [opentype.js](https://github.com/opentypejs/opentype.js) |
 | Clipper2 (두께 입히기·합치기) | Angus Johnson(원작), Jeremy Tribby(TypeScript 이식) | BSL-1.0 | [clipper2-ts](https://github.com/countertype/clipper2-ts) |
 | pdf.js (PDF 읽기) | Mozilla | Apache-2.0 | [pdf.js](https://github.com/mozilla/pdf.js) |
@@ -137,5 +145,3 @@ src/
 | Ark UI·Zag.js (슬라이더·세그먼트·탭) | Chakra Systems(Segun Adebayo 외) | MIT | [ark](https://github.com/chakra-ui/ark) · [zag](https://github.com/chakra-ui/zag) |
 | brotli-wasm (WOFF2 압축, WOFF2를 만들 때만 받음) | Tim Perry(HTTP Toolkit) | Apache-2.0 | [brotli-wasm](https://github.com/httptoolkit/brotli-wasm) |
 | rust-brotli (brotli-wasm 안의 압축기) | Dropbox, Brotli Authors | BSD-3-Clause·MIT | [rust-brotli](https://github.com/dropbox/rust-brotli) |
-
-글꼴은 모두 같은 사이트에서 제공하고(외부 CDN 없음), IBM Plex Sans KR은 화면 글자 파일과 글자 묶음별 조각으로 나눕니다([개발 가이드 · 글꼴](docs/DEVELOPMENT.md#글꼴), OFL 전문 `scripts/fonts/ibm-plex-sans-kr/OFL.txt`). 배포본의 `licenses/`에 두 글꼴의 OFL 전문과 WOFF2 압축기(brotli-wasm·rust-brotli)의 사용 허락 전문을 함께 둡니다([LuminousSans](https://ryushin01.github.io/LuminousKR/licenses/LuminousSans-OFL.txt) · [Syne](https://ryushin01.github.io/LuminousKR/licenses/Syne-OFL.txt)). 기본 프리셋(Luminous Modular), 아이콘, 우주 배경(WebGL), 공유 이미지와 화면 사진은 이 프로젝트에서 직접 만들었습니다.
