@@ -113,3 +113,12 @@ pnpm check lhci           # Lighthouse CI(--upload.target=filesystem)
 - 허락을 묻지 않고 끝까지 진행한 뒤 결과를 한 번에 보고합니다. 비용이 드는 일·비밀값 생성·디자인 변경·되돌리기 어려운 일·다른 조직 저장소에 공개로 글 올리기는 진행 전에 보고하고 결정을 받습니다.
 - 사용자의 진행 중인 작업을 보호합니다. 로컬 작업 트리에 변경이 있으면 `git worktree add /tmp/<이름> -b <브랜치> origin/main`에서 작업하고 끝나면 지웁니다.
 - 다른 세션에 공지할 때는 Paseo의 ryushin01 그룹 세션에만 보냅니다.
+
+## 10. 결정·WBS
+
+- 질문·답·결정 전문은 [`docs/DECISIONS.md`](docs/DECISIONS.md)에 남기고, 핵심 결정만 아래에 한 줄로 더합니다.
+- 작업 분해는 파트별 [`docs/wbs/`](docs/wbs/README.md)에 씁니다.
+
+### 결정
+
+- 아직 없음
