@@ -1,10 +1,13 @@
 import { Show, createSignal } from 'solid-js'
 import { createPreviewFont } from '@/entities/font'
+import { downloadFile } from '@/shared/lib/download'
 import { formatBytes, formatNumber } from '@/shared/lib/format'
+import { Button } from '@/shared/ui/button'
 import { RangeField } from '@/shared/ui/range-field'
 import { Segmented } from '@/shared/ui/segmented'
 import { StatusMessage } from '@/shared/ui/status-message'
 import { TextField } from '@/shared/ui/text-field'
+import { renderSpecimenImage } from '../lib/specimen-image.ts'
 import { SAMPLES, SAMPLE_IDS, type SampleId } from '../model/samples.ts'
 import styles from './TextSpecimen.module.css'
 
@@ -32,6 +35,29 @@ export function TextSpecimen() {
       return '미리보기 글꼴을 만들지 못했습니다. 글을 조금 바꾸면 다시 만듭니다.'
     const glyphs = Math.max(0, font.glyphCount() - 2)
     return `이 글에 쓰인 글자 ${formatNumber(glyphs)}자(한글·영문·숫자·문장부호)를 담은 글꼴 파일(${formatBytes(font.bytes())})로 그렸습니다.`
+  }
+
+  // 그림 저장 결과 안내(저장했습니다 / 만들지 못했습니다). 비어 있으면 보이지 않습니다
+  const [saved, setSaved] = createSignal<{ message: string; failed: boolean }>()
+  // 지금 보이는 글을 만든 글꼴로 캔버스에 그려 PNG로 내려받습니다. 글꼴이 준비된 뒤에만 누를 수 있습니다
+  const saveImage = async () => {
+    const family = font.family()
+    if (!family) return
+    try {
+      const blob = await renderSpecimenImage({
+        text: text(),
+        family,
+        size: size(),
+        lineHeight: lineHeight() / 100,
+      })
+      downloadFile(blob, 'luminous-preview.png', 'image/png')
+      setSaved({ message: '글 견본을 그림(luminous-preview.png)으로 저장했습니다.', failed: false })
+    } catch {
+      setSaved({
+        message: '그림을 만들지 못했습니다. 글을 줄이거나 다시 시도해 주세요.',
+        failed: true,
+      })
+    }
   }
 
   return (
@@ -91,6 +117,23 @@ export function TextSpecimen() {
         </Show>
       </figure>
       <StatusMessage message={status()} tone={font.state() === 'error' ? 'danger' : 'neutral'} />
+      <div class={styles.actions}>
+        <Button
+          size="small"
+          disabled={font.state() !== 'ready' || text().trim() === ''}
+          onClick={() => void saveImage()}
+        >
+          그림으로 저장(PNG)
+        </Button>
+        <Show when={saved()}>
+          {(result) => (
+            <StatusMessage
+              message={result().message}
+              tone={result().failed ? 'danger' : 'success'}
+            />
+          )}
+        </Show>
+      </div>
     </div>
   )
 }

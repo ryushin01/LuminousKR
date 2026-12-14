@@ -36,6 +36,13 @@
   color: var(--c-text-faint);
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
 @media (width <= 560px) {
   .controls {
     grid-template-columns: minmax(0, 1fr);
