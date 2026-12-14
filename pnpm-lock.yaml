@@ -193,8 +193,8 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1
       clipper2-ts:
-        specifier: 2.0.1-19
-        version: 2.0.1-19
+        specifier: 2.0.1
+        version: 2.0.1
       opentype.js:
         specifier: ^2.0.0
         version: 2.0.0
@@ -2227,8 +2227,8 @@ packages:
     resolution: {integrity: sha512-FxqpkPPwu1HjuN93Omfm4h8uIanXofW0RxVEW3k5RKx+mJJYSthzNhp32Kzxxy3YAEZ/Dc/EWN1vZRY0+kOhbw==}
     engines: {node: '>= 10'}
 
-  clipper2-ts@2.0.1-19:
-    resolution: {integrity: sha512-hBdoBBda/a/iLdpDckbDjEGAq5GRhHTRAv/Ys9f2oTBuixRy9uLZukG8pO5txtbf9wZTpBD3KFHuoLrEkI3r7g==}
+  clipper2-ts@2.0.1:
+    resolution: {integrity: sha512-raIgNMpYN/PFYk/T9iRzaG99rf5nlXBWL1FyAdR3wjEYSzJy+pPfolLH5bCdRqCFQqn/eYUsF1jb3cQEMxmWGw==}
     engines: {node: '>=14.0.0'}
 
   cliui@6.0.0:
@@ -6752,7 +6752,7 @@ snapshots:
 
   cli-width@3.0.0: {}
 
-  clipper2-ts@2.0.1-19: {}
+  clipper2-ts@2.0.1: {}
 
   cliui@6.0.0:
     dependencies:
