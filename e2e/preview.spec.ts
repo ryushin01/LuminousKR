@@ -20,3 +20,21 @@ test('초성을 바꿔 588자 표를 봅니다', async ({ page }) => {
   await expect(table.locator('tbody td')).toHaveCount(588)
   await expect(table.getByText('힣')).toBeAttached()
 })
+
+test('글 견본을 만든 글꼴로 그린 PNG 그림으로 저장합니다', async ({ page, consoleErrors }) => {
+  await openPage(page, '/preview')
+  const save = page.getByRole('button', { name: '그림으로 저장(PNG)' })
+  // 글꼴이 준비되어야 누를 수 있습니다
+  await expect(save).toBeEnabled({ timeout: 15_000 })
+  const [download] = await Promise.all([page.waitForEvent('download'), save.click()])
+  expect(download.suggestedFilename()).toBe('luminous-preview.png')
+  const stream = await download.createReadStream()
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  // PNG 서명(\x89PNG)으로 시작하는 진짜 그림 파일인지 봅니다
+  expect(Buffer.concat(chunks).subarray(0, 4).toString('latin1')).toBe('\x89PNG')
+  await expect(
+    page.getByRole('status').filter({ hasText: '그림(luminous-preview.png)으로 저장' }),
+  ).toBeVisible()
+  expect(consoleErrors).toEqual([])
+})
