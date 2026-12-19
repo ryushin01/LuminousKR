@@ -97,3 +97,16 @@ test('모든 화면이 콘텐츠 보안 정책(CSP) 아래에서 위반 없이 �
   }
   expect(violations).toEqual([])
 })
+
+test('모든 화면이 다른 사이트로 나갈 때 주소의 출처만 알리도록 referrer 정책을 둡니다', async ({
+  page,
+}) => {
+  // GitHub Pages는 Referrer-Policy 응답 헤더를 못 바꿔 HTML <meta name="referrer">로 대신합니다.
+  for (const route of ROUTES) {
+    await openPage(page, route.path)
+    await expect(page.locator('meta[name="referrer"]')).toHaveAttribute(
+      'content',
+      'strict-origin-when-cross-origin',
+    )
+  }
+})
