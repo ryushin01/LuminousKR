@@ -118,10 +118,10 @@ src/
 
 | 문서 | 내용 |
 |---|---|
-| [조합 원리](docs/engine.md) | 뼈대 모델, 여섯 배치, 파생 규칙, 굵기 입히기·곡선 맞춤, 글꼴 파일 구성 |
-| [손글씨 가져오기](docs/import.md) | 양식 PDF, 표식·원근 바로잡기, 세선화·뼈대 추적, 적용 |
 | [개발 가이드](docs/DEVELOPMENT.md) | 구조, 명령, 테스트, 글꼴, 접근성 점검 |
 | [CI · 배포](docs/DEPLOYMENT.md) | GitHub Actions, GitHub Pages, 화면별 HTML |
+| [조합 원리](docs/engine.md) | 뼈대 모델, 여섯 배치, 파생 규칙, 굵기 입히기·곡선 맞춤, 글꼴 파일 구성 |
+| [손글씨 가져오기](docs/import.md) | 양식 PDF, 표식·원근 바로잡기, 세선화·뼈대 추적, 적용 |
 | [버전 기록](CHANGELOG.md) | 버전별 변경 내용 |
 
 ## 웹 폰트
