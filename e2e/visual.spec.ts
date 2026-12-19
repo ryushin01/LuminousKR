@@ -8,10 +8,12 @@ import { ROUTES, openPage } from './fixtures.ts'
  * Linux에서 `pnpm exec playwright test e2e/visual.spec.ts --project=chromium --update-snapshots`.
  * WebGL 배경은 visual.css로 숨기고, 판 번호(vX.Y.Z)는 가립니다.
  */
+// 환경 조건부: 기준 그림이 Linux CI에서 만든 것이라 다른 OS에서는 글꼴 렌더링 차이로 건너뜁니다(VISUAL=1로 강제).
 test.skip(
   process.platform !== 'linux' && !process.env.VISUAL,
   '기준 그림은 Linux CI 결과라 Linux에서만 비교합니다',
 )
+// 환경 조건부: 기준 그림은 크로미움 하나로만 만들어 다른 브라우저는 건너뜁니다.
 test.skip(({ browserName }) => browserName !== 'chromium', '시각 비교는 크로미움으로만 합니다')
 
 const STYLE = 'e2e/visual.css'

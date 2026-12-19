@@ -73,6 +73,7 @@ test('저장 공간이 모자라 캐시에 넣지 못해도, 네트워크에서 
   page,
   browserName,
 }) => {
+  // 환경 조건부: 서비스 워커 안에서 코드를 돌리는 것은 크로미움만 됩니다(WebKit은 같은 흐름을 위 시험들이 봄).
   test.skip(browserName !== 'chromium', '서비스 워커 안에서 코드를 돌리는 것은 크로미움만 됨')
   await openPage(page, '/')
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))

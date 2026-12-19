@@ -121,4 +121,4 @@ pnpm check lhci           # Lighthouse CI(--upload.target=filesystem)
 
 ### 결정
 
-- 아직 없음
+- 2026-12-19: 호스팅은 GitHub Pages 그대로. Referrer-Policy만 `<meta name="referrer">`로 넣고, 남는 응답 헤더 4개는 ROADMAP '호스팅 이전'에 둠(#51)

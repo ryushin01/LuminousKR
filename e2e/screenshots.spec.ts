@@ -13,6 +13,7 @@ import {
  * README 화면(docs/images)을 다시 찍습니다. 평소 E2E에서는 건너뜁니다.
  * 실행: pnpm build && pnpm screenshots
  */
+// 환경 조건부: README 사진을 찍을 때만(SCREENSHOTS=1) 돌고 평소 E2E에서는 건너뜁니다.
 test.skip(!process.env.SCREENSHOTS, 'README 화면은 pnpm screenshots로만 찍습니다')
 // README 화면은 일식 배경이 보이도록 움직임을 켜고, 배경(WebGL)을 GPU로 그립니다
 // (소프트웨어 렌더러에서는 앱이 CSS 배경으로 대신하므로 macOS의 Metal을 씀).
