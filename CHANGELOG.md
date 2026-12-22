@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 2.2.3 - 2026-12-23
+
+- 의존성: Dependabot #64(clipper2-ts 2.0.1-19 → 3.0.0)와 #63(steiger 0.11.0, @feature-sliced/steiger-plugin 0.9.0)을 ryushin01 커밋으로 다시 만들어 반영. clipper2-ts 3.0.0은 이 앱이 쓰지 않는 삼각 분할(`triangulate`)만 빠진 메이저이고, 굵기를 입히는 오프셋에서 거의 평평한 오목 모서리 옆에 1단위 모서리가 남던 문제와 PolyTree 구멍 판정 수정이 들어 있음. 단위 316건(윤곽 캐시·굵기 시험 포함)과 Steiger 통과
+- 크기 예산: 조합 워커 84.5 → 86.5 kB(brotli). clipper2-ts 3.0.0으로 워커가 82.05 → 86.15 kB가 됨. 워커는 첫 화면에 들지 않고 편집·내보내기 때 받음. 첫 화면은 45.81 kB / 48.5 kB 그대로 안
+- `.github/dependabot.yml`에서 clipper2-ts `2.0.1` 제외를 지움(3.0.0으로 올라 더는 제안되지 않음)
+
 ## 2.2.2 - 2026-12-23
 
 - 의존성: Dependabot #58(마이너·패치 21개: vite 8.4, eslint 10.17, typescript-eslint 8.76, Playwright 1.66, opentype.js 2.0.2, @lhci/cli 0.18 등), #41(solid-js 1.9.20), #38(pnpm/action-setup 6.1.1)을 ryushin01 커밋으로 다시 만들어 반영

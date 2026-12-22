@@ -21,7 +21,7 @@
   {
     "name": "조합 워커",
     "path": "dist/assets/engine.worker-*.js",
-    "limit": "84.5 kB"
+    "limit": "86.5 kB"
   },
   {
     "name": "인식 워커",

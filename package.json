@@ -1,6 +1,6 @@
 {
   "name": "luminous-kr",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "private": true,
   "description": "초·중·종성 획만 그리면 한글 11,172자를 조합해 글꼴 파일로 내보내는 웹 도구",
   "type": "module",
@@ -42,7 +42,7 @@
     "@tensorflow/tfjs-core": "4.22.0",
     "@tensorflow/tfjs-layers": "4.22.0",
     "brotli-wasm": "^3.0.1",
-    "clipper2-ts": "2.0.1-19",
+    "clipper2-ts": "3.0.0",
     "opentype.js": "^2.0.2",
     "pdfjs-dist": "^6.5.438",
     "solid-js": "^1.9.20"
@@ -50,7 +50,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
-    "@feature-sliced/steiger-plugin": "^0.8.2",
+    "@feature-sliced/steiger-plugin": "^0.9.0",
     "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
     "@size-limit/file": "^14.3.0",
@@ -72,7 +72,7 @@
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.3",
     "size-limit": "^14.3.0",
-    "steiger": "^0.10.0",
+    "steiger": "^0.11.0",
     "storybook": "^10.6.7",
     "storybook-solidjs-vite": "^10.7.4",
     "stylelint": "^18.2.0",
