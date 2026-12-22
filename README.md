@@ -122,6 +122,12 @@ src/
 | [CI · 배포](docs/DEPLOYMENT.md) | GitHub Actions, GitHub Pages, 화면별 HTML |
 | [조합 원리](docs/engine.md) | 뼈대 모델, 여섯 배치, 파생 규칙, 굵기 입히기·곡선 맞춤, 글꼴 파일 구성 |
 | [손글씨 가져오기](docs/import.md) | 양식 PDF, 표식·원근 바로잡기, 세선화·뼈대 추적, 적용 |
+| [아키텍처](docs/ARCHITECTURE.md) | 계층, 데이터 흐름, 브라우저 안 실행, 저장과 호환 |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md) | 그리기·자동 저장, 미리보기 조합, 내보내기, 손글씨 가져오기, 오프라인·배포 뒤 새로 고침 |
+| [디자인 시스템](docs/DESIGN_SYSTEM.md) | 색·글꼴·간격 토큰과 공용 UI |
+| [런북](docs/RUNBOOK.md) | 배포 확인, 장애 대응, 되돌리기 |
+| [로드맵](ROADMAP.md) | 마일스톤과 다음 후보 |
+| [보안](SECURITY.md) | 보안 정책과 신고 방법 |
 | [버전 기록](CHANGELOG.md) | 버전별 변경 내용 |
 
 ## 웹 폰트

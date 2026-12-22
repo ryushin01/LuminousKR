@@ -24,7 +24,7 @@ app → pages → widgets → features → entities → shared
 손글씨 양식 PDF·사진 ─▶ 인식 워커(pdf.js·이미지) ─▶ 획 ─▶ 프로젝트 상태
 ```
 
-조합 원리는 `docs/engine.md`, 손글씨 가져오기는 `docs/import.md`.
+조합 원리는 `docs/engine.md`, 손글씨 가져오기는 `docs/import.md`, 흐름별 순서는 [시퀀스 다이어그램](sequence-diagrams.md).
 
 ## 브라우저 안 실행
 
