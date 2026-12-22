@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 2.2.2 - 2026-12-23
+
+- 의존성: Dependabot #58(마이너·패치 21개: vite 8.4, eslint 10.17, typescript-eslint 8.76, Playwright 1.66, opentype.js 2.0.2, @lhci/cli 0.18 등), #41(solid-js 1.9.20), #38(pnpm/action-setup 6.1.1)을 ryushin01 커밋으로 다시 만들어 반영
+- jsdom은 31.2.0까지만 올림. 31.3.0에서는 Vitest 5.1.2가 jsdom Blob 내용을 읽지 못해("Vitest cannot read the bytes of a jsdom Blob") 가져오기 테스트 10건이 깨짐. Dependabot이 31.3.x를 다시 제안하지 않게 `.github/dependabot.yml`에 제외를 둠
+- #40(clipper2-ts `2.0.1-19` → `2.0.1`)은 반영하지 않음. 버전 숫자로는 올림이지만 `2.0.1`은 2025-12에 나온 옛 판(`2.0.1-19`는 2026-11)이고 `sideEffects: false`·`exports`가 없어 트리 셰이킹이 안 됨. 그대로 올리면 첫 화면 JS·CSS가 47.2 → 70.5 kB, 조합 워커가 82.1 → 90.3 kB로 커져 용량 예산을 넘음. Dependabot이 다시 제안하지 않게 제외를 둠
+
 ## 2.2.1 - 2026-12-19
 
 - 보안: 모든 화면 HTML에 `<meta name="referrer" content="strict-origin-when-cross-origin">`를 넣어 다른 사이트로 나갈 때 주소 전체가 아니라 출처만 알림(GitHub Pages는 Referrer-Policy 응답 헤더를 못 바꿈). E2E가 모든 화면에서 확인함
