@@ -25,6 +25,9 @@ updates:
       # jsdom 31.3.0은 Vitest 5.1.2가 Blob 내용을 읽지 못해 가져오기 테스트가 깨집니다(2.2.2). Vitest가 고치면 지웁니다.
       - dependency-name: jsdom
         versions: ['31.3.x']
+      # clipper2-ts 3.0.1은 조합 워커를 86.15 → 89.61 kB(brotli)로 키워 예산(86.5 kB)을 넘깁니다. 보안 수정이 아니라 건너뜁니다(2026-12-23). 다음 판에서 크기를 다시 봅니다.
+      - dependency-name: clipper2-ts
+        versions: ['3.0.1']
   - package-ecosystem: github-actions
     directory: /
     schedule:
