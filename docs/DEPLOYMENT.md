@@ -34,7 +34,7 @@ Web Worker(`engine.worker`)와 글꼴·이미지는 기준 경로를 따라 상�
 - **CSP**: `vite.config.ts`의 `contentSecurityPolicy` 플러그인이 앱 프로덕션 빌드의 HTML에만 `<meta http-equiv="Content-Security-Policy">`를 넣습니다(개발 서버는 HMR, Storybook 빌드는 미리보기의 인라인 설정 스크립트 때문에 `.storybook/main.ts`의 `viteFinal`에서 뺌)(스크립트·워커 같은 출처, eval 금지, 인라인 style 속성·`blob:`·`data:` 그림 허용). Referrer-Policy는 `index.html`의 `<meta name="referrer" content="strict-origin-when-cross-origin">`로 넣고 E2E(`e2e/launch.spec.ts`)가 모든 화면에서 확인합니다. GitHub Pages는 응답 헤더를 바꿀 수 없어 `frame-ancestors`·`X-Frame-Options`·`X-Content-Type-Options`·`Permissions-Policy`는 넣지 못합니다(호스팅을 옮기면 헤더로).
 - **공유 미리보기**: `index.html`에 운영 주소 기준의 `og:*`·트위터 카드·`canonical`이 있고, `postbuild`가 화면별 사본의 `og:url`·`canonical`을 그 화면 주소로 바꿉니다. `404.html`은 `noindex`.
 - **웹 앱 매니페스트**: `public/manifest.webmanifest`와 `public/icons/`(192·512·마스크). 주소는 매니페스트 기준 상대 경로라 하위 경로(`/LuminousKR/`)에서도 맞습니다.
-- **서비스 워커**(오프라인): `postbuild`가 `scripts/sw-template.js`에 빌드 결과를 채워 `sw.js`를 씁니다. 앱은 프로덕션 빌드에서 첫 화면을 다 연 뒤 등록합니다(`app/lib/registerServiceWorker.ts`).
+- **서비스 워커**(오프라인): `postbuild`가 `scripts/sw-template.js`에 빌드 결과를 채워 `sw.js`를 씁니다. 앱은 프로덕션 빌드에서 첫 화면을 다 연 뒤 등록합니다(`src/app/lib/registerServiceWorker.ts`).
   - 화면(HTML)은 네트워크를 먼저 쓰고 연결이 없을 때만 저장해 둔 것을 씁니다. 그래서 온라인이면 지금처럼 새로 고치면 새 판이 열립니다(갱신 안내 없이 `skipWaiting`).
   - 해시가 붙은 `assets/`는 캐시를 먼저 씁니다. 설치할 때 화면별 HTML, JS·CSS, 화면 글자 글꼴을 미리 받습니다(약 1 MB). 쓸 때만 불러오는 pdf.js와 그 자료(표준 글꼴·WASM·색 프로필)·WOFF2 압축기(약 3.9 MB)는 설치를 마친 뒤 페이지가 `'warm'`을 보내면 따로 받아(`WARM` 목록, 데이터 절약 모드면 건너뜀), 한 번도 쓰지 않은 채 연결이 끊겨도 PDF 가져오기·WOFF2가 됩니다. 글자 조각과 한중일 문자표는 쓸 때 저장합니다.
   - pdf.js 자료는 pdf.js가 '주소 + 원래 파일 이름'으로 받아서 해시 없이 `assets/pdfjs-<판>/`에 둡니다(`vite.config.ts`의 `pdfjsData`, 판 번호가 경로에 있어 캐시 먼저와 맞음). 앞 판 정리 목록(`KNOWN_ASSETS`)은 이 하위 폴더까지 셉니다.
