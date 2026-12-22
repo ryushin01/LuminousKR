@@ -24,7 +24,7 @@ for (const viewport of [
     page,
     browserName,
   }) => {
-    // layout-shift 항목은 크로미움만 줍니다(WebKit에서는 늘 0이라 확인이 되지 않음).
+    // 환경 조건부: layout-shift 항목은 크로미움만 줍니다(WebKit에서는 늘 0이라 확인이 되지 않음).
     test.skip(browserName !== 'chromium', 'layout-shift는 크로미움만 잼')
     await page.setViewportSize(viewport)
     await page.addInitScript(() => {

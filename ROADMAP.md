@@ -1,6 +1,6 @@
 # 로드맵
 
-기준 일자: 2026-12-14 · 현재 버전: 2.2.0
+기준 일자: 2026-12-19 · 현재 버전: 2.2.1
 
 ## 마일스톤
 
@@ -19,7 +19,7 @@
 ## 다음 후보
 
 - [ ] 한중일 문장부호 너비 기능·커닝(fontbakery WARN 2건, `CHANGELOG.md` 2.0.0)
-- [ ] 호스팅을 옮기면 `frame-ancestors`·`X-Frame-Options` 응답 헤더 적용(현재 GitHub Pages는 헤더 변경 불가)
+- [ ] 호스팅을 옮기면 `frame-ancestors`·`X-Frame-Options` 응답 헤더 적용(현재 GitHub Pages는 헤더 변경 불가). 함께 넣을 응답 헤더: `X-Content-Type-Options: nosniff`, `X-Frame-Options`, `Permissions-Policy`, `frame-ancestors`가 든 헤더 CSP(2.2.1에서 Referrer-Policy만 `<meta name="referrer">`로 넣음, Cloudflare 이전은 따로 이슈로)
 - [ ] Lighthouse 성능 점수를 2.0.5 최저값(0.69)보다 올리기(`lighthouserc.cjs`)
 
 ## 범위 밖

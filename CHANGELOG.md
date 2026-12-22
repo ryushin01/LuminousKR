@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 2.2.1 - 2026-12-19
+
+- 보안: 모든 화면 HTML에 `<meta name="referrer" content="strict-origin-when-cross-origin">`를 넣어 다른 사이트로 나갈 때 주소 전체가 아니라 출처만 알림(GitHub Pages는 Referrer-Policy 응답 헤더를 못 바꿈). E2E가 모든 화면에서 확인함
+- 문서: 남는 응답 헤더 4개(`X-Content-Type-Options`·`X-Frame-Options`·`Permissions-Policy`·`frame-ancestors`가 든 헤더 CSP)를 로드맵 '호스팅 이전' 항목에 적고 SECURITY·배포 문서를 맞춤. 결정을 `docs/DECISIONS.md`·`AGENTS.md`에 남김
+- 테스트: 건너뛴 E2E 6건이 모두 브라우저·환경 조건부임을 확인하고 각 건너뜀 바로 위에 사유 주석을 담(건너뜀 수 6 그대로)
+
 ## 2.2.0 - 2026-12-14
 
 - 추가: 미리보기의 "그림으로 저장(PNG)". 입력한 글을 지금 만든 글꼴·글자 크기·줄 간격 그대로 캔버스에 그려 `luminous-preview.png`(폭 1200px)로 내려받음. 글꼴 파일을 설치하지 않아도 만든 글씨를 그림으로 보여 줄 수 있음. 줄바꿈은 화면 견본과 같은 규칙(줄바꿈 글자 유지, 낱말 사이에서 끊고 긴 낱말만 글자 사이에서 끊음)이고, 서버로 보내는 것 없이 브라우저 안에서만 만듦
