@@ -17,6 +17,8 @@ concurrency:
 jobs:
   deploy:
     name: GitHub Pages 배포
+    # 수동 실행으로 다른 브랜치를 골라도 운영에 올라가지 않게 main에서만 배포(환경 보호 규칙과 이중으로 막음)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

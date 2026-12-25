@@ -20,7 +20,7 @@ pnpm 12는 허용하지 않은 의존성의 빌드 스크립트가 있으면 CI 
 
 ## GitHub Pages (`.github/workflows/pages.yml`)
 
-main에 push하면 `BASE_PATH=/LuminousKR/`로 빌드해 배포합니다.
+main에 push하면 `BASE_PATH=/LuminousKR/`로 빌드해 배포합니다. 수동 실행(`workflow_dispatch`)으로 다른 브랜치를 골라도 배포 잡의 `if: github.ref == 'refs/heads/main'`과 `github-pages` 환경의 배포 브랜치 규칙(main만)이 막습니다.
 
 - 앱: https://ryushin01.github.io/LuminousKR/
 - Storybook: https://ryushin01.github.io/LuminousKR/storybook/
