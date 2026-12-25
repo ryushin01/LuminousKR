@@ -33,6 +33,35 @@ main에 push하면 `BASE_PATH=/LuminousKR/`로 빌드해 배포합니다. 수동
 
 Web Worker(`engine.worker`)와 글꼴·이미지는 기준 경로를 따라 상대 경로로 묶이므로 하위 경로에서도 그대로 동작합니다.
 
+## 되돌리는 방법
+
+GitHub Pages에는 이전 배포로 돌리는 단추가 없습니다. 옛 코드를 다시 배포합니다. 배포 직후 문제가 생기면 원인을 고치기 전에 먼저 되돌립니다.
+
+1. 문제 배포와 직전 정상 배포를 찾습니다.
+
+   ```bash
+   gh run list -w pages.yml -L 10      # 문제 배포의 커밋과 직전 성공한 배포를 찾음
+   ```
+
+2. (급할 때) 직전 정상 배포의 실행을 다시 돌려 그때의 커밋을 배포합니다: `gh run rerun <직전 정상 실행 번호>`. 임시 조치입니다. `main`에는 문제 코드가 남아 있어 다음 병합 때 다시 올라가므로 3번까지 해야 끝납니다. 이 방법은 아직 실제로 해 본 적이 없습니다.
+3. 문제 커밋을 되돌리는 PR을 병합합니다. `main`에 올라가면 `Pages`가 다시 배포합니다(`main`에 직접 푸시하지 않음).
+
+   ```bash
+   git fetch origin && git switch -c fix/revert-<PR 번호> origin/main
+   git revert --no-commit <커밋>      # 여러 개면 최신 것부터
+   git commit -m "fix: <무엇>을 되돌림"
+   git push -u origin fix/revert-<PR 번호>
+   gh pr create --fill && gh pr checks --watch
+   gh pr merge --squash
+   ```
+
+### 되돌린 뒤 확인
+
+- `gh run list -w pages.yml -L 3`: 되돌린 커밋의 `Pages`가 성공했는지
+- 앱 https://ryushin01.github.io/LuminousKR/ 과 Storybook https://ryushin01.github.io/LuminousKR/storybook/ 이 200인지
+- 버전: 앱 머리글·바닥글의 `v<버전>`이 되돌린 커밋의 `package.json`과 같은지. 버전을 올리지 않은 변경을 되돌렸으면 바뀌지 않으므로 문제였던 화면을 직접 봅니다
+- 옛 화면이 계속 보이면 새로 고칩니다. 화면(HTML)은 네트워크를 먼저 씁니다([보안과 공유](#보안과-공유)의 서비스 워커)
+
 ## 보안과 공유
 
 - **CSP**: `vite.config.ts`의 `contentSecurityPolicy` 플러그인이 앱 프로덕션 빌드의 HTML에만 `<meta http-equiv="Content-Security-Policy">`를 넣습니다.
