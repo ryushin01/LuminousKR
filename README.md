@@ -85,19 +85,14 @@ pnpm dev    # http://localhost:5173
 
 | 명령 | 설명 |
 |---|---|
-| `pnpm build` / `build:all` | 프로덕션 빌드 / Storybook까지 함께 빌드 |
+| `pnpm build` / `build:all` / `preview` | 프로덕션 빌드 / Storybook까지 함께 빌드 / 빌드 결과 띄우기 |
 | `pnpm storybook` | Storybook 개발 서버 (`http://localhost:6006`) |
-| `pnpm lint` / `lint:css` / `lint:fsd` / `typecheck` | ESLint / Stylelint(CSS) / FSD 구조 검사 / 타입 검사 |
-| `pnpm check` | CI와 같은 검사 전부(정적 검사 → 단위·커버리지 → 빌드·크기 예산 → 성능 기록 → E2E → Lighthouse). `pnpm check static unit`처럼 단계만 고를 수 있음 |
-| `pnpm test` / `test:coverage` | 엔진·인식·화면 단위 테스트 / 커버리지 기준(로직 계층 80%)까지 |
-| `pnpm test:e2e` | 프로덕션 빌드의 실제 화면 검사(axe·오프라인·시각 회귀 포함, 먼저 `build:all` 필요) |
-| `pnpm size` / `lhci` / `perf` | 번들 크기 예산(size-limit) / Lighthouse(결과는 `.lighthouseci/`) / 11,172자 계산·OTF 만들기 시간 기록 |
-| `pnpm screenshots` | README 화면(`docs/images`) 다시 찍기 (먼저 `pnpm build` 필요) |
-| `pnpm fonts` | 제목·본문 한글 글꼴(LuminousSans)의 화면 글자 파일과 조각 다시 만들기 (fontTools 필요) |
+| `pnpm check` | CI와 같은 검사 전부. `pnpm check static unit`처럼 단계만 고를 수 있음 |
+| `pnpm test` / `test:e2e` | 단위 테스트 / 프로덕션 빌드의 실제 화면 검사(먼저 `build:all`) |
 
-비밀값(`.env`) 없이 `pnpm install` → `pnpm dev`, `pnpm build` → `pnpm preview`가 그대로 됩니다. 글꼴·워커·WASM(brotli)·pdf.js가 모두 저장소 안에 있고 외부로 보내는 요청이 없어, 인터넷이 끊겨도 처음 연 화면까지 모두 됩니다. pdf.js가 PDF를 그릴 때 따로 받는 표준 글꼴·WASM 해독기·색 프로필도 사이트 안(`assets/pdfjs-<판>/`)에 있고, 한 번 연 뒤에는 서비스 워커가 pdf.js·WOFF2 압축기까지 받아 두어 쓰기 전에 연결이 끊겨도 PDF 가져오기·WOFF2가 됩니다. E2E가 localhost 밖 요청을 막고 모든 화면(`e2e/offline-network.spec.ts`)과 그리기·파생 규칙·미리보기·OTF·WOFF·WOFF2·ZIP·양식 PDF·사진·PDF 인식(`e2e/offline-states.spec.ts`)을, 연결을 끊고 서비스 워커로 다시 연 경우(`e2e/offline.spec.ts`)를 확인합니다.
+검사 하나씩 돌리기, 크기·성능 기록, README 화면 다시 찍기(`pnpm screenshots`), 화면 글꼴 다시 만들기(`pnpm fonts`) 같은 전체 명령과 규칙은 [개발 가이드](docs/DEVELOPMENT.md#명령)에 있습니다.
 
-전체 명령과 규칙은 [개발 가이드](docs/DEVELOPMENT.md)를 참고하세요.
+비밀값(`.env`) 없이 `pnpm install` → `pnpm dev`, `pnpm build` → `pnpm preview`가 그대로 됩니다. 글꼴·워커·WASM(brotli)·pdf.js와 그 자료(`assets/pdfjs-<판>/`)가 모두 사이트 안에 있고 외부로 보내는 요청이 없어 인터넷 없이도 모든 화면이 열리며, 한 번 연 뒤에는 서비스 워커 덕에 연결이 끊겨도 PDF 가져오기·WOFF2까지 됩니다. 이 동작은 오프라인 E2E 세 파일(`e2e/offline-network.spec.ts`·`offline-states.spec.ts`·`offline.spec.ts`)이 확인합니다([개발 가이드 · 테스트](docs/DEVELOPMENT.md#테스트)).
 
 ## 프로젝트 구조
 
@@ -137,7 +132,9 @@ src/
 | Syne (화면 글꼴, 영문·숫자) | Bonjour Monde, Lucas Descroix 외 | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Syne) · [Fontsource](https://fontsource.org/fonts/syne) |
 | IBM Plex Sans KR (화면 글꼴, 한글. 줄인 파일 이름은 `LuminousSans`) | IBM Corp. (Mike Abbink, Bold Monday) | SIL OFL 1.1 | [google/fonts](https://github.com/google/fonts/tree/main/ofl/ibmplexsanskr) |
 
-글꼴은 모두 같은 사이트에서 제공하고(외부 CDN 없음), IBM Plex Sans KR은 화면 글자 파일과 글자 묶음별 조각으로 나눕니다([개발 가이드 · 글꼴](docs/DEVELOPMENT.md#글꼴), OFL 전문 `scripts/fonts/ibm-plex-sans-kr/OFL.txt`). 배포본의 `licenses/`에 두 글꼴의 OFL 전문과 WOFF2 압축기(brotli-wasm·rust-brotli)의 사용 허락 전문을 함께 둡니다([LuminousSans](https://ryushin01.github.io/LuminousKR/licenses/LuminousSans-OFL.txt) · [Syne](https://ryushin01.github.io/LuminousKR/licenses/Syne-OFL.txt)). 기본 프리셋(Luminous Modular), 아이콘, 우주 배경(WebGL), 공유 이미지와 화면 사진은 이 프로젝트에서 직접 만들었습니다.
+- 글꼴은 모두 같은 사이트에서 제공합니다(외부 CDN 없음). IBM Plex Sans KR은 화면 글자 파일과 글자 묶음별 조각으로 나눕니다([개발 가이드 · 글꼴](docs/DEVELOPMENT.md#글꼴), OFL 전문 `scripts/fonts/ibm-plex-sans-kr/OFL.txt`).
+- 배포본의 `licenses/`에 두 글꼴의 OFL 전문([LuminousSans](https://ryushin01.github.io/LuminousKR/licenses/LuminousSans-OFL.txt) · [Syne](https://ryushin01.github.io/LuminousKR/licenses/Syne-OFL.txt))과 WOFF2 압축기(brotli-wasm·rust-brotli)의 사용 허락 전문을 함께 둡니다.
+- 기본 프리셋(Luminous Modular), 아이콘, 우주 배경(WebGL), 공유 이미지와 화면 사진은 이 프로젝트에서 직접 만들었습니다.
 
 ## 출처
 

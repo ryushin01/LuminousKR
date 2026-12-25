@@ -55,7 +55,7 @@ pnpm check lhci           # Lighthouse CI(--upload.target=filesystem)
 - 기준: 커버리지(`vitest.config.ts`), 크기(`.size-limit.json`), Lighthouse(`lighthouserc.cjs`), 시각 회귀 기준 그림(`e2e/visual.spec.ts-snapshots/*-linux.png`, Linux CI에서 만듦. macOS에서는 건너뜀)은 이미 있는 값을 스스로 낮추지 않습니다. 기준 그림이 없으면 CI가 `new-snapshots-*` 결과물로 올리고 실패하므로 받아서 커밋합니다.
 
 - 의존성을 더하면 `pnpm ignored-builds`로 확인하고 필요한 것만 `pnpm approve-builds <패키지>`로 `allowBuilds`에 넣습니다(지금은 esbuild만). 허용하지 않은 빌드 스크립트가 있으면 CI 설치가 실패합니다.
-- jsdom에는 Web Worker가 없어 실제 워커 동작은 E2E에서 확인합니다. E2E는 `reducedMotion: 'reduce'`, 서비스 워커를 막고(오프라인 시험만 켬) 돕니다. 오프라인은 세 가지입니다: `e2e/offline-network.spec.ts`는 localhost 밖 요청을 모두 막고 처음 연 모든 화면이 외부 요청·axe 위반·콘솔 오류 없이 뜨는지, `e2e/offline-states.spec.ts`는 같은 조건에서 그리기·파생 규칙·미리보기·OTF·WOFF·WOFF2·ZIP·양식 PDF·사진·PDF 인식을 끝까지 쓰고 상태마다 axe·pdf.js 경고를 보는지, `e2e/offline.spec.ts`는 설치 뒤 연결이 끊겨도 서비스 워커로 열리고 처음 쓰는 PDF 가져오기·WOFF2도 되는지 봅니다. 외부로 요청을 보내는 코드를 더하면 앞의 두 시험이 실패합니다. 로컬에서 다른 작업과 포트가 겹치면 `E2E_PORT=<빈 포트> pnpm test:e2e`.
+- jsdom에는 Web Worker가 없어 실제 워커 동작은 E2E에서 확인합니다. E2E는 `reducedMotion: 'reduce'`, 서비스 워커를 막고(오프라인 시험만 켬) 돕니다. 오프라인 시험은 세 파일입니다([개발 가이드 · 테스트](docs/DEVELOPMENT.md#테스트)): `e2e/offline-network.spec.ts`(localhost 밖 요청을 막고 모든 화면 열기), `e2e/offline-states.spec.ts`(같은 조건에서 그리기부터 내보내기·인식까지 쓰기), `e2e/offline.spec.ts`(서비스 워커로 연결이 끊긴 채 열기). 외부로 요청을 보내는 코드를 더하면 앞의 두 시험이 실패합니다. 로컬에서 다른 작업과 포트가 겹치면 `E2E_PORT=<빈 포트> pnpm test:e2e`.
 - **Testing Library 원칙**: 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 단위·컴포넌트는 Vitest + Solid Testing Library(`@solidjs/testing-library`, `user-event`, `jest-dom`), 화면 흐름은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`, Storybook `addon-a11y`의 `a11y.test: 'error'`, 스토리 axe는 E2E에서)로 검사합니다.
 - 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다.
 
@@ -86,13 +86,13 @@ pnpm check lhci           # Lighthouse CI(--upload.target=filesystem)
 
 ## 7. 배포·릴리스
 
-- GitHub Pages(`.github/workflows/pages.yml`): `main`에 푸시하면 `BASE_PATH=/LuminousKR/`로 `pnpm build:all`을 돌려 배포합니다. Vercel은 쓰지 않습니다. 사용자가 일괄 배포일을 정하면 그때까지 병합하지 않고 PR만 올려 둡니다.
+- GitHub Pages(`.github/workflows/pages.yml`): `main`에 푸시하면 `BASE_PATH=/LuminousKR/`로 `pnpm build:all`을 돌려 배포합니다(수동 실행도 `main`에서만 배포). Vercel은 쓰지 않습니다. 사용자가 일괄 배포일을 정하면 그때까지 병합하지 않고 PR만 올려 둡니다.
 - 정적 호스팅이라 `scripts/postbuild.mjs`가 화면마다 `index.html` 사본과 `404.html`, 서비스 워커(`sw.js`), `licenses/`를 만듭니다. 화면을 더하면 이 스크립트도 확인합니다.
 - 서버가 없어 데모 모드가 따로 없습니다. 공개 사이트가 그대로 데모입니다.
 - 릴리스: 병합 뒤 `vX.Y.Z` 태그와 `vX.Y.Z — 한 줄 요약` 제목의 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 `CHANGELOG.md`의 해당 절)를 만듭니다.
 - 배포 뒤 운영 주소와 Storybook 주소가 200인지 확인합니다.
 - 릴리스 뒤 `bash ~/Documents/Archive/Backup/backup.sh`를 돌려 DONE을 확인합니다.
-- 보관함 계획 문서 `~/Documents/Obsidian Vault/LuminousKR v1.0.0 고도화 계획.md`, `LuminousKR v1.x 잔여 작업 계획.md`에 날짜와 진행 기록을 남깁니다.
+- 보관함 계획 문서 `~/Documents/Obsidian Vault/01_Projects/LuminousKR/`의 `LuminousKR v1.0.0 고도화 계획.md`, `LuminousKR v1.x 잔여 작업 계획.md`에 날짜와 진행 기록을 남깁니다.
 - 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README의 프로젝트 표를 고칩니다(버전 숫자는 자동 갱신).
 
 ## 8. 보안·주의사항
