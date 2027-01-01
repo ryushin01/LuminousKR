@@ -1,7 +1,7 @@
 # LuminousKR - 한글 모듈 글꼴 조합기
 
 [![CI](https://github.com/ryushin01/LuminousKR/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/LuminousKR/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-2.2.7-ff6a1a)
+![version](https://img.shields.io/badge/version-2.2.8-ff6a1a)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 초·중·종성 획의 뼈대만 그리면 한글 11,172자를 조합해 OTF·WOFF·WOFF2 글꼴 파일로 내보내는 웹 도구입니다. 자모 24자만 그려도 겹자음·겹받침·섞임 모음과 모든 음절이 만들어지고, 영문·숫자·문장부호 94자는 같은 획 스타일을 입는 기본 뼈대로 들어 있어 고쳐 쓸 수 있습니다. 손으로 쓴 양식의 사진·스캔 PDF를 올려 획을 인식해 가져올 수도 있습니다.
@@ -69,7 +69,7 @@
 | 이미지·PDF | pdf.js(읽기), 직접 만든 PDF 쓰기, OffscreenCanvas, 적응형 이진화·호모그래피·Zhang–Suen 세선화 |
 | 스타일 | CSS Modules, CSS 변수 토큰, 웹 폰트 Syne(영문)·IBM Plex Sans KR(한글) |
 | 품질 | ESLint(eslint-plugin-solid, jsx-a11y), Prettier, Steiger(FSD), Vitest + Solid Testing Library, Playwright E2E(크로미움·WebKit, axe 접근성, 화면 폭별 넘침, 키보드·터치 그리기, 파일·인식 검증, Storybook 스토리 검사) |
-| 문서 | Storybook 10 (storybook-solidjs-vite, addon-a11y) |
+| 문서 | Storybook 11 (storybook-solidjs-vite, addon-a11y) |
 | 배포 | GitHub Pages, GitHub Actions |
 
 ## 시작하기
