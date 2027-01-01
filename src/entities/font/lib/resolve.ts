@@ -123,11 +123,3 @@ export function missingDrawings(
     missingDrawings(project, part.key, layout, useVariants && part.inherit, depth + 1),
   )
 }
-
-/** 직접 그린 획이 있는지(기본 또는 그 배치의 변형) */
-export function hasOwnDrawing(project: FontProject, key: JamoKey, layout?: LayoutId): boolean {
-  const entry = project.jamo[key]
-  if (!entry) return false
-  if (layout && entry.variants?.[layout]) return true
-  return Boolean(entry.base && entry.base.strokes.length > 0)
-}

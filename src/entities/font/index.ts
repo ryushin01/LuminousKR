@@ -112,7 +112,7 @@ export {
   strokeWidths,
 } from './lib/outline.ts'
 export type { BodyFrame } from './lib/outline.ts'
-export { hasOwnDrawing, missingDrawings, resolveJamo } from './lib/resolve.ts'
+export { missingDrawings, resolveJamo } from './lib/resolve.ts'
 export { placedStrokesFor } from './lib/composer.ts'
 export { strokeFromSyllable, strokeToSyllable } from './lib/convert.ts'
 export type { MissingDrawing, PlacedStroke } from './lib/resolve.ts'

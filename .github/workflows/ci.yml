@@ -14,6 +14,24 @@ permissions:
   contents: read
 
 jobs:
+  # 커밋 기록 전체에 비밀값이 섞였는지 봅니다(무료 바이너리, 버전과 체크섬 고정). 문서만 바뀌어도 늘 돕니다.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: 비밀값 검사(gitleaks)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner .
+
   # 문서(*.md, docs/)만 바뀌면 무거운 검사를 건너뛰고 서식 검사만 함(필수 검사는 아래 결과 작업이 대신 통과)
   changes:
     name: 바뀐 경로
@@ -188,10 +206,10 @@ jobs:
   # 저장소 보호 규칙의 필수 검사 이름. 위 작업이 모두 통과(또는 문서만 바뀌어 건너뜀)해야 통과
   result:
     name: Lint · Typecheck · Test · Build · E2E
-    needs: [changes, docs, verify, build, e2e, lighthouse]
+    needs: [changes, secrets, docs, verify, build, e2e, lighthouse]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "changes=${{ needs.changes.result }} docs=${{ needs.docs.result }} verify=${{ needs.verify.result }} build=${{ needs.build.result }} e2e=${{ needs.e2e.result }} lighthouse=${{ needs.lighthouse.result }}"
+          echo "changes=${{ needs.changes.result }} secrets=${{ needs.secrets.result }} docs=${{ needs.docs.result }} verify=${{ needs.verify.result }} build=${{ needs.build.result }} e2e=${{ needs.e2e.result }} lighthouse=${{ needs.lighthouse.result }}"
           if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then exit 1; fi
