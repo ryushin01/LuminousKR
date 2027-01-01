@@ -19,6 +19,3 @@ export type Segment =
 
 /** 닫힌 윤곽선 하나. 마지막 조각의 끝점이 start로 돌아와야 합니다(글꼴의 닫힌 경로) */
 export type Contour = { start: Point; segments: Segment[] }
-
-// 아무것도 담지 않은 사각형. 무한대로 두면 어떤 점과 합쳐도 그 점만 남습니다(최소·최대 계산의 시작 값)
-export const EMPTY_RECT: Rect = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }

@@ -51,7 +51,7 @@ pnpm check e2e -- --project=chromium   # 크로미움·WebKit, axe, 오프라인
 pnpm check lhci           # Lighthouse CI(--upload.target=filesystem)
 ```
 
-- 커밋 전: husky가 `lint-staged`(`lint-staged.config.js`)로 바뀐 파일에 ESLint·Stylelint(--fix)·Prettier를 돌립니다(`prepare`가 설치, `--no-verify` 금지).
+- 커밋 전: husky가 `lint-staged`(`lint-staged.config.js`)로 바뀐 파일에 ESLint·Stylelint(--fix)·Prettier를 돌립니다(`prepare`가 설치, `--no-verify` 금지). 훅은 그 전에 gitleaks로 커밋할 변경에 비밀값이 있는지 보고(설치돼 있을 때만, `brew install gitleaks`), CI는 커밋 기록 전체를 봅니다.
 - 기준: 커버리지(`vitest.config.ts`), 크기(`.size-limit.json`), Lighthouse(`lighthouserc.cjs`), 시각 회귀 기준 그림(`e2e/visual.spec.ts-snapshots/*-linux.png`, Linux CI에서 만듦. macOS에서는 건너뜀)은 이미 있는 값을 스스로 낮추지 않습니다. 기준 그림이 없으면 CI가 `new-snapshots-*` 결과물로 올리고 실패하므로 받아서 커밋합니다.
 
 - 의존성을 더하면 `pnpm ignored-builds`로 확인하고 필요한 것만 `pnpm approve-builds <패키지>`로 `allowBuilds`에 넣습니다(지금은 esbuild만). 허용하지 않은 빌드 스크립트가 있으면 CI 설치가 실패합니다.

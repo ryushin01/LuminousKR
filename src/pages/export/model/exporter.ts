@@ -175,5 +175,3 @@ export function createExporter(build = buildFontFile, zip = zipFiles) {
 
   return { state, progress, member, result, family, error, resultHasLatin, start, cancel }
 }
-
-export type Exporter = ReturnType<typeof createExporter>
