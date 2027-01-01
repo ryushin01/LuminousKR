@@ -7,5 +7,7 @@ overrides:
   'cross-spawn@<7.1.0': ^7.1.0
   # ESLint → minimatch: globparts 증폭 DoS, escape() 오류, 컴파일 시간 DoS(11.0.25에서 모두 고침)
   'minimatch@>=7 <11.0.25': ^11.0.25
-  # Storybook → ws: 자동 pong 응답 메모리 고갈 DoS(8.23.0에서 고침)
-  'ws@>=8 <8.23.0': ^8.23.0
+  # Storybook → ws: 자동 pong 응답 메모리 고갈 DoS(8.23.4에서 모두 고침)
+  'ws@>=8 <8.23.4': ^8.23.4
+  # Solid의 Babel·ESLint 플러그인 → parse5: 7.x에는 고친 판이 없음(8.1.1에서 고침)
+  'parse5@>=7 <8.1.1': ^8.1.1
